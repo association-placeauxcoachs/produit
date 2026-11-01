@@ -520,61 +520,70 @@
   .ed-titre{margin-top:14px;font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.015em}
   .ed-etiq{margin-top:14px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--attenue)}
   .ed-obj{list-style:none;margin-top:6px;font-family:var(--display);font-style:italic;font-size:16px;line-height:1.45;color:var(--attenue)}
-  /* les infos de la séance, au même endroit : une fiche qui se lit d'abord ; chaque case se touche pour la changer */
-  .infos-ed{position:relative;margin-top:20px;container:infos/inline-size}
-  /* l'identité de la séance, sous les objectifs : la phase dessinée, puis l'équipe */
-  .embleme{display:inline-flex;flex-direction:column;align-items:center;gap:3px;margin-top:16px;padding:8px 14px 9px;border-radius:14px;background:color-mix(in srgb,var(--orange) 7%,transparent);transition:background-color .15s}
-  .embleme:hover{background:color-mix(in srgb,var(--orange) 12%,transparent)}
-  .embleme:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-  .em-ph{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 16px;color:var(--orange-texte);font-family:var(--display);font-size:18px;font-weight:600;letter-spacing:-.01em}
-  .em-ph>span{display:inline-flex;align-items:center;gap:7px}
-  .em-ph .picto{width:32px;height:32px;color:var(--ink)}
-  .em-eq{font-size:13px;color:var(--attenue)}
-  .q-fin{justify-self:center;min-width:160px;margin-top:4px}
-  .grille-i.quatre{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .grille-i.quatre .info-c{grid-column:auto}
-  .grille-i.quatre .info-c:nth-child(odd){border-left:0}
-  .grille-i.quatre .info-c:nth-child(n+3){border-top:1px solid var(--filet)}
-  /* deux par deux dans une zone étroite (téléphone, tablette avec sommaire), sur une ligne au-delà */
-  @container infos (min-width:560px){
-    .grille-i.quatre{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr)}
-    .grille-i.quatre .info-c:nth-child(odd){border-left:1px solid var(--filet)}
-    .grille-i.quatre .info-c:first-child{border-left:0}
-    .grille-i.quatre .info-c:nth-child(n+3){border-top:0}
-    .infos-ed .grille-i.quatre .info-c:nth-child(3){padding-left:16px}
-  }
-  /* la question, posée dans la page tant que l'équipe ou la phase manque */
-  .question-ed{position:relative;display:grid;gap:12px;margin-top:22px;padding-top:20px;border-top:2px solid var(--orange);text-align:left}
-  .question-ed>.repere{right:-4px;top:-12px}
-  .question-ed h4{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.15;letter-spacing:-.015em;text-align:center}
-  .question-ed>p{margin-top:-6px;font-size:13.5px;line-height:1.4;color:var(--attenue);text-align:center}
-  .question-ed .q-ph{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
-  .question-ed .q-ph .phase{padding:10px 10px 11px}
-  .question-ed .q-ph .phase .picto{width:38px;height:38px}
-  .q-ligne{display:grid;gap:8px;justify-items:center}
-  .q-ligne>span{font-size:13.5px;color:var(--ink)}
-  .q-ligne .options,.q-ligne .choix-eq{justify-content:center}
-  .q-ligne.sous-q{margin-top:6px}
-  .q-ligne.sous-q>span{font-size:12.5px;color:var(--attenue)}
-
-  .infos-ed>.repere{right:-4px;top:-10px}
-  .grille-i{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--filet);border-bottom:1px solid var(--filet)}
-  .info-c{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;padding:10px 6px;text-align:center;transition:background-color .15s}
-  .info-c+.info-c{border-left:1px solid var(--filet)}
-  .info-c.l2{grid-column:span 3;border-top:1px solid var(--filet)}
-  .info-c.l2.debut{border-left:0}
-  .info-c:hover,.info-c[aria-expanded="true"]{background:color-mix(in srgb,var(--paper-2) 70%,transparent)}
-  .info-c:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
-  .info-c .lab{font-size:12px;color:var(--attenue)}
-  .info-c .val{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:17px;font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
-  .info-c .val .picto{flex:none;width:26px;height:26px;margin:-4px -2px -4px -4px}
-  .info-c .sec-i{font-size:12.5px;line-height:1.25;color:var(--attenue)}
-  /* à remplir : discret pour ce qui est facultatif, orange pour ce qui manque à la Communauté */
-  .info-c.ajout .val{font-family:var(--corps);font-size:14px;font-weight:500;color:var(--attenue)}
-  .info-c.manque .val,.info-c .sec-i.manque{font-family:var(--corps);font-size:14px;font-weight:600;color:var(--orange-texte)}
-  .info-c .sec-i.manque{font-size:12.5px}
-  .infos-ed .note-r{margin-top:10px;font-size:13px;line-height:1.4;color:var(--orange-texte)}
-  .auteur-ed{margin-top:10px;font-size:13px;color:var(--attenue)}
+  /* la plaquette : le thème et les objectifs, puis les repères en pied ; une fiche qui se lit d'abord, chaque case se touche pour la changer */
+  .ed-tete.plaq{padding:16px 12px 4px;border-bottom:0;text-align:left}
+  .plaquette{position:relative;container:plaq/inline-size;background:var(--surface);border:1px solid var(--filet);border-radius:18px;overflow:hidden}
+  .pq-corps{display:grid;gap:8px;padding:22px 18px 16px}
+  .pq-titre{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+  .pq-titre.sans,.pq-obj .sans{color:var(--attenue);opacity:.75}
+  .pq-etiq{margin-top:6px;font-size:12.5px;color:var(--attenue)}
+  .pq-obj{list-style:none;display:grid;gap:2px;font-family:var(--display);font-style:italic;font-size:16px;line-height:1.45;color:var(--ink)}
+  .pq-obj li{position:relative;padding-left:16px}
+  .pq-obj li::before{content:"";position:absolute;left:0;top:.75em;width:8px;height:1.5px;background:var(--orange)}
+  /* l'ajout d'un objectif : un « + » au bout de la dernière ligne remplie */
+  .pq-plus{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:6px;vertical-align:-4px;border-radius:50%;background:color-mix(in srgb,var(--orange) 13%,var(--surface));color:var(--orange-texte)}
+  .pq-plus .ic{width:13px;height:13px;stroke-width:2.4}
+  /* l'ampoule des astuces : le prochain pas, sous ce qu'il concerne */
+  .conseil-p{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;color:var(--attenue)}
+  .conseil-p .ic{width:16px;height:16px;margin-top:1px;color:var(--orange)}
+  .pq-bande{position:relative;padding:10px 16px;border-top:1px solid var(--filet);background:color-mix(in srgb,var(--orange) 4%,var(--surface))}
+  .pq-bande::after{content:"";position:absolute;left:40px;bottom:-6px;z-index:1;width:12px;height:12px;background:inherit;border-right:1px solid var(--filet);border-bottom:1px solid var(--filet);transform:rotate(45deg)}
+  .pq-reps{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--filet);border-top:1px solid var(--filet)}
+  .pq-reps>.repere{right:8px;top:-11px}
+  .pq-rep{display:grid;align-content:start;gap:3px;min-width:0;min-height:64px;padding:12px 16px 13px;background:var(--surface);text-align:left;color:var(--ink);transition:background-color .15s}
+  button.pq-rep:hover,.pq-rep[aria-expanded="true"]{background:color-mix(in srgb,var(--orange) 5%,var(--surface))}
+  .pq-rep:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+  .pq-rep .lab{font-size:12px;color:var(--attenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pq-rep .val{display:flex;align-items:center;gap:8px;min-height:22px;font-size:15px;font-weight:600;line-height:1.25}
+  .pq-rep .val .picto{flex:none;width:26px;height:26px}
+  .pq-rep .val .ic{color:var(--filet-fort);transition:color .15s}
+  button.pq-rep:hover .val .ic{color:var(--orange)}
+  .pq-rep.sans .val{font-weight:400;color:var(--attenue)}
+  /* l'équipe et la phase poussent à classer : « À choisir », teinté, tant qu'elles manquent */
+  .pq-rep.a-choisir{background:color-mix(in srgb,var(--orange) 9%,var(--surface))}
+  .pq-rep.a-choisir .val{font-weight:600;color:var(--orange-texte)}
+  .pq-rep.a-choisir .val::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+  @container plaq (min-width:560px){.pq-reps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @container plaq (min-width:760px){.pq-reps{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  .auteur-ed{margin-top:8px;font-size:13px;color:var(--attenue)}
+  /* la place de la première situation, là où elle arrivera : un modèle ou une situation vide, au même rang */
+  .emplacement{display:grid;gap:12px;margin:24px 12px 0;padding:16px;border:1.5px dashed var(--filet-fort);border-radius:16px}
+  .emplacement h4{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+  .emplacement h4 .picto{width:24px;height:24px;color:var(--orange);stroke-width:2.6}
+  .empl-choix{display:grid;gap:8px}
+  .empl-choix button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--filet);text-align:left;color:var(--ink)}
+  .empl-choix button:hover{box-shadow:inset 0 0 0 1px var(--orange)}
+  .empl-choix .ic{width:20px;height:20px;color:var(--orange)}
+  .empl-choix b{display:block;font-size:14px;font-weight:600}
+  .empl-choix small{display:block;font-size:12.5px;color:var(--attenue)}
+  /* l'effectif aux curseurs */
+  .curseur{display:grid;gap:6px}
+  .c-tete{display:flex;align-items:baseline;justify-content:space-between;font-size:14px}
+  .c-tete output{min-width:2ch;text-align:right;font:600 22px/1 var(--display);color:var(--orange-texte);font-variant-numeric:tabular-nums}
+  .c-ligne{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px}
+  .c-ligne button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--filet-fort)}
+  .c-ligne button:hover{color:var(--orange-texte);box-shadow:inset 0 0 0 1px var(--orange)}
+  .c-ligne input{width:100%;accent-color:var(--orange)}
+  .c-bornes{display:flex;justify-content:space-between;padding:0 44px;font-size:11px;color:var(--attenue)}
+  .a-la-main{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding-top:10px;border-top:1px dashed var(--filet)}
+  .a-la-main label{font-size:13px;color:var(--attenue)}
+  .a-la-main .champ-r{height:42px}
+  /* l'enchaînement des repères : l'étape, puis ses deux sens */
+  .p-pied.chaine{align-items:center}
+  .p-pied.chaine>*{flex:none}
+  .p-pied.chaine .etape-r{flex:1;font-size:12.5px;color:var(--attenue);font-variant-numeric:tabular-nums}
+  .p-pied.chaine .btn-texte{padding:0 12px;color:var(--attenue)}
+  .p-pied.chaine .btn-orange{min-width:110px}
   .cal{display:grid;gap:10px;min-width:280px}
   .cal-tete{display:flex;align-items:center;justify-content:space-between}
   .cal-tete b{font-family:var(--display);font-size:17px;font-weight:600}
@@ -622,20 +631,13 @@
     .ed-tete{padding:30px 36px 26px;text-align:left}
     .ed-meta{justify-content:flex-start}
     .ed-titre{font-size:32px}
-    .grille-i{grid-template-columns:1fr 1fr 1fr 1.25fr 1.6fr}
-    .question-ed h4,.question-ed>p{text-align:left}
-    .q-ligne{justify-items:start}
-    .q-ligne .options,.q-ligne .choix-eq{justify-content:flex-start}
-    .question-ed{max-width:640px}
-    .q-fin{justify-self:start}
-    .embleme{align-items:flex-start}
-    .em-ph{justify-content:flex-start}
-    .info-c,.info-c.l2{grid-column:auto;align-items:flex-start;justify-content:flex-start;text-align:left;padding:12px 16px;border-top:0}
-    .info-c.l2.debut{border-left:1px solid var(--filet)}
-    .info-c:first-child,.grille-i.quatre .info-c:nth-child(3){padding-left:0}
-    .info-c:first-child:hover,.info-c:first-child[aria-expanded="true"],.grille-i.quatre .info-c:nth-child(3):hover,.grille-i.quatre .info-c:nth-child(3)[aria-expanded="true"]{padding-left:12px}
-    .infos-ed>.repere{right:auto;left:-29px;top:22px}
     .ed-titre:first-child{margin-top:0}
+    .ed-tete.plaq{padding:28px 36px 4px}
+    .pq-corps{padding:30px 32px 22px}
+    .pq-titre{font-size:38px}
+    .pq-obj{font-size:17px}
+    .emplacement{margin:28px 36px 0}
+    .empl-choix{grid-template-columns:1fr 1fr}
     .sit-ed{margin:22px 36px 0}
   }
 
@@ -959,7 +961,7 @@
     <table class="tableau">
       <thead><tr><th scope="col"></th><th scope="col">1 · Naviguer</th><th scope="col">2 · Organiser</th><th scope="col">3 · Créer</th></tr></thead>
       <tbody>
-        <tr><td>Éditeur</td><td>—</td><td>Les repères se posent dans l’en-tête ; sur la situation, seul le type d’exercice reste à choisir, dans la liste d’aujourd’hui (R15).</td><td>Les situations reprises affichent « d’après » leur auteur.</td></tr>
+        <tr><td>Éditeur</td><td>—</td><td>L’en-tête devient une plaquette : le thème, les objectifs, puis six repères en pied (équipe, phase, date, durée, effectif, dispositif), qui s’enchaînent à partir de l’équipe. Sur la situation, seul le type d’exercice reste à choisir, dans la liste d’aujourd’hui (R15).</td><td>Les situations reprises affichent « d’après » leur auteur.</td></tr>
         <tr><td>Présenter</td><td>Lancé par le bouton de la fiche.</td><td>—</td><td>Une page de fin, qui propose de classer une séance qui ne l’est pas.</td></tr>
         <tr><td>PDF, dupliquer, partager, supprimer</td><td>Sur la fiche, comme aujourd’hui.</td><td>Le PDF imprime les repères dans l’en-tête.</td><td>—</td></tr>
         <tr><td>Groupes : création, invitations, membres</td><td>Le titre d’un groupe ne sert qu’à en changer ; « Créer ou rejoindre un groupe » est en bas de sa liste, et sur le + du tiroir. Le groupe affiché y est en tête, avec « Inviter » et « Informations et membres », qui ouvre la page du groupe d’aujourd’hui. La page « Mes groupes » disparaît.</td><td>—</td><td>—</td></tr>
@@ -1038,6 +1040,8 @@
     chevron: '<path d="m6 9 6 6 6-6"/>',
     droite: '<path d="m9 6 6 6-6 6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    ampoule: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+    modele: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/>',
     prec: '<path d="m15 18-6-6 6-6"/>',
     suiv: '<path d="m9 18 6-6-6-6"/>',
     retour: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
@@ -1079,7 +1083,7 @@
     staff: '<circle cx="10.5" cy="20" r="4"/><path d="M3 37c0-4.6 3.3-8.2 7.5-8.2 1.9 0 3.6.7 4.9 1.9"/><circle cx="37.5" cy="20" r="4"/><path d="M45 37c0-4.6-3.3-8.2-7.5-8.2-1.9 0-3.6.7-4.9 1.9"/><circle cx="24" cy="23" r="5.5"/><path d="M14 43c0-6.8 4.5-11.5 10-11.5s10 4.7 10 11.5"/><path class="trajectoire" d="M12.22 12.51A13 13 0 0 1 35.02 11.11"/><path class="pointe" d="M35.24 5.12L35.02 11.11L29.04 10.68"/>',
     ronde: '<circle cx="24" cy="12.75" r="9"/><circle cx="24" cy="10.77" r="2.88"/><path d="M18.05 19.5A6.09 6.09 0 0 1 29.95 19.5"/><circle cx="36.99" cy="35.25" r="9"/><circle cx="36.99" cy="33.27" r="2.88"/><path d="M31.04 42A6.09 6.09 0 0 1 42.94 42"/><circle cx="11.01" cy="35.25" r="9"/><circle cx="11.01" cy="33.27" r="2.88"/><path d="M5.06 42A6.09 6.09 0 0 1 16.96 42"/><path class="passe" d="M34.7 17.23A15 15 0 0 1 38.46 23.75"/><path class="passe" d="M27.76 42.27A15 15 0 0 1 20.24 42.27"/><path class="passe" d="M9.54 23.75A15 15 0 0 1 13.3 17.23"/>'
   };
-  DESSINS.at = DESSINS.ap; DESSINS.de = DESSINS.dp;
+  DESSINS.at = DESSINS.ap; DESSINS.de = DESSINS.dp; DESSINS.terrain = ENTIER;
   function picto(code) { return '<svg class="picto" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + DESSINS[code] + '</svg>'; }
   function logo(cls) { return '<img class="logo logo-jour ' + (cls || '') + '" src="comite-gironde.svg" alt="" width="717" height="304"><img class="logo logo-nuit ' + (cls || '') + '" src="comite-gironde-blanc.png" alt="" width="1024" height="464">'; }
   function vig(img) { return '<img class="vig" src="schemas/' + img + '.webp" alt="" loading="lazy" width="640" height="514">'; }
@@ -1384,6 +1388,7 @@
   function stopReq() { clearTimeout(tReq); E.charge = false; E.fige = ''; }
   function ferme() {
     var b = E.couche === 'filtre' ? E.brouillon : null;
+    E.chaineR = false; E.effR = null;
     E.couche = null; E.creer = null; E.brouillon = null; E.editNom = false; E.nomSaisi = null; E.autreF = false;
     if (b && JSON.stringify(b) !== JSON.stringify(sel())) requete(function () { E.sel[E.ecran] = b; });
   }
@@ -1642,11 +1647,11 @@
   }
 
   /* ---------- éditeur ---------- */
-  // à partir de l'étape 2, une séance neuve reprend la catégorie et le niveau de Mes équipes
+  // à l'étape 3, une séance neuve reprend la catégorie et le niveau de Mes équipes ; à l'étape 2, l'équipe reste à choisir
   // la dernière équipe utilisée, retenue par son nom : l'ordre de la liste peut changer
   function cleEquipe(q) { return q.cat + ' ' + q.niv; }
   function equipeCourante() { return E.equipes.filter(function (q) { return cleEquipe(q) === E.derniereEquipe; })[0] || E.equipes[0]; }
-  function seanceOuverte() { return E.seance === 'NEW' ? { id: 'NEW', src: 'moi', t: '', o: [], cats: E.etape >= 2 && equipeCourante() ? [equipeCourante().cat] : [], st: 'brouillon', n: 0, eff: '', du: '', d: '', mots: [], plus: 0, niv: E.etape >= 2 && equipeCourante() ? equipeCourante().niv : '', ph: [], fo: [], sits: [] } : E.seance === 'CREE' ? E.creee : SEANCE[E.seance]; }
+  function seanceOuverte() { return E.seance === 'NEW' ? { id: 'NEW', src: 'moi', t: '', o: [], cats: E.etape >= 3 && equipeCourante() ? [equipeCourante().cat] : [], st: 'brouillon', n: 0, eff: '', du: '', d: '', mots: [], plus: 0, niv: E.etape >= 3 && equipeCourante() ? equipeCourante().niv : '', ph: [], fo: [], sits: [] } : E.seance === 'CREE' ? E.creee : SEANCE[E.seance]; }
   function editeur() {
     var s = seanceOuverte(), mien = estMienne(s);
     var meta = [s.d, s.du, s.eff, s.cats.join(' - '), auteur(s)].filter(Boolean).map(esc).join(' · ');
@@ -1659,19 +1664,18 @@
     h += '<div class="ed-corps"><nav class="sommaire" aria-label="Sommaire"><h5>Sommaire</h5><ol><li class="ici">Présentation</li>' + sits.map(function (img, i) {
       var x = TITRES_SIT[img] || { t: 'Situation ' + (i + 1), ty: 'tr' };
       return '<li><b>0' + (i + 1) + '</b>' + esc(x.t) + '<small>' + lib(TYPES, x.ty) + '</small></li>';
-    }).join('') + '</ol></nav><div class="ed-main"><div class="ed-tete">' +
-      // à partir de l'étape 2, les infos de la séance quittent la ligne du haut pour la zone sous les objectifs
-      (E.etape >= 2 ? '' : '<p class="ed-meta">' + (meta || 'Date · durée · effectif') + '</p>') + '<h3 class="ed-titre">' + esc(s.t || 'Thème de la séance') + '</h3>' +
-      '<p class="ed-etiq">Objectifs de la séance</p><ul class="ed-obj">' + (s.o.length ? s.o.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li style="opacity:.6">Ajouter un objectif</li>') + '</ul>';
-    if (E.etape >= 2) h += infosEditeur(s);
-    h += '</div>';
+    }).join('') + '</ol></nav><div class="ed-main">';
+    // à partir de l'étape 2, la plaquette : les infos de la séance quittent la ligne du haut pour ses repères
+    if (E.etape >= 2) h += plaquette(s, mien);
+    else h += '<div class="ed-tete"><p class="ed-meta">' + (meta || 'Date · durée · effectif') + '</p><h3 class="ed-titre">' + esc(s.t || 'Thème de la séance') + '</h3>' +
+      '<p class="ed-etiq">Objectifs de la séance</p><ul class="ed-obj">' + (s.o.length ? s.o.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li style="opacity:.6">Ajouter un objectif</li>') + '</ul></div>';
     h += sits.slice(0, 3).map(function (img, i) {
       var x = TITRES_SIT[img] || { t: 'Situation ' + (i + 1), ty: 'tr', de: '' };
       var dapres = E.etape === 3 && s.id === 'CREE' ? '<p class="dapres">d’après ' + (x.de === COMITE ? logo() + '<span>' + COMITE + '</span>' : esc(x.de)) + '</p>' : '';
       return '<section class="sit-ed"><div class="tete"><span class="num">0' + (i + 1) + '</span><div><h4>' + esc(x.t) + '</h4><span class="type">' + lib(TYPES, x.ty) + '</span>' + dapres + '</div></div>' + vig(img) +
         (i === 0 ? '<div class="encart faire"><h5>À faire</h5><p>Mise en place rapide : deux colonnes, un ballon pour deux.</p></div><div class="encart verif"><h5>À vérifier</h5><p>La passe arrive devant le partenaire, dans sa course.</p></div>' : '') + '</section>';
     }).join('');
-    if (!sits.length) h += '<p class="vide" style="margin-top:20px">Ajoutez une première situation.</p>';
+    if (!sits.length) h += E.etape >= 2 && mien ? emplacement() : '<p class="vide" style="margin-top:20px">Ajoutez une première situation.</p>';
     return h + '</div></div>';
   }
   // les infos modifiées dans la maquette restent dans l'état, la séance d'exemple n'est jamais touchée
@@ -1683,8 +1687,9 @@
     return E.classees[s.id];
   }
   function texteDs(s) { return dispos(s).join(', '); }
-  // équipe et phase font l'identité de la séance : classée, elle les porte en tête, au-dessus du thème
-  var TITRES_R = { d: 'Date', du: 'Durée', eff: 'Effectif', ds: 'Dispositif et système', cl: 'Équipe et phase de jeu' };
+  // les six repères, dans l'ordre de l'enchaînement qu'ouvre l'équipe
+  var TITRES_R = { eq: 'Équipe', ph: 'Phase de jeu', d: 'Date', du: 'Durée', eff: 'Effectif', ds: 'Dispositif / système' };
+  var CHAINE_R = ['eq', 'ph', 'd', 'du', 'eff', 'ds'];
   function manquants(s) {
     var m = [];
     if (!catsEd(s).length) m.push('la catégorie');
@@ -1710,41 +1715,77 @@
     return h + ligne('Catégorie', '<div class="options">' + CATS.map(function (x) { return rv('cat', x[0], x[0], v.cats.indexOf(x[0]) >= 0); }).join('') + '</div>') +
       ligne('Niveau', '<div class="options">' + NIV.map(function (x) { return rv('niv', x, x, v.niv === x); }).join('') + '</div>');
   }
-  // tant qu'il manque l'équipe ou la phase, la question est posée sous les objectifs, réponses à portée de doigt
-  function question(s) {
-    var v = reperesDe(s);
-    function rv(q, val, libelle, actif, cls) { return '<button type="button" class="' + (cls || 'puce') + '" data-rq="' + q + '" data-rv="' + esc(val) + '" aria-pressed="' + actif + '">' + libelle + '</button>'; }
-    return '<section class="question-ed" aria-labelledby="q-titre">' + rep(1) +
-      '<h4 id="q-titre">Que travaille cette séance&#8239;?</h4>' +
-      '<p>C’est ce qui la fait retrouver : par vous dans vos filtres, par les autres entraîneurs dans la Communauté.</p>' +
-      // l'équipe de la séance, ou la dernière utilisée, est déjà choisie ; un toucher en change, et les phases suivent
-      '<div class="q-ligne"><span>Pour quelle équipe&#8239;?</span>' + choixEquipe(s, rv, function (t, c) { return '<div class="q-ligne sous-q"><span>' + t + '</span>' + c + '</div>'; }) + '</div>' +
-      '<div class="q-ligne"><span>Quelle phase de jeu&#8239;?</span></div>' +
-      '<div class="phases-f q-ph">' + phasesPour(v.cats.length ? v.cats : ['U13']).map(function (x) { return rv('ph', x, picto(x) + '<span class="nom">' + PH[x] + '</span>', v.ph.indexOf(x) >= 0, 'phase'); }).join('') + '</div>' +
-      (classeeEd(s) ? '<button type="button" class="btn-orange q-fin" data-classe-fin>Valider</button>' : '') +
-      '</section>';
+  // le prochain pas d'une séance à soi : le thème, puis un objectif, puis l'équipe et la phase
+  function prochainPas(s) { return !s.t ? 'theme' : !s.o.length ? 'objectif' : !classeeEd(s) ? 'classement' : null; }
+  function conseil(t) { return '<p class="conseil-p">' + ic('ampoule') + '<span>' + t + '</span></p>'; }
+  function valeurR(s, q) {
+    if (q === 'eq') { var c = catsEd(s); return c.length ? c.join(', ') + (niv(s) ? ' · ' + niv(s) : '') : ''; }
+    if (q === 'ph') return phs(s).length ? PH[phs(s)[0]] : '';
+    return q === 'ds' ? texteDs(s) : infoEd(s, q);
   }
-  // classée, la question se replie sur place, sous les objectifs : la phase dessinée et l'équipe, mises en avant
-  function resumeClasse(s) {
-    var c = catsEd(s), p = phs(s);
-    return '<button type="button" class="embleme" data-classe-ouvrir aria-label="Équipe et phase de jeu : ' + esc(p.map(function (x) { return PH[x]; }).join(', ') + ', ' + c.join(', ') + ', ' + niv(s)) + '">' +
-      '<span class="em-ph">' + p.map(function (x) { return '<span>' + picto(x) + '<b>' + PH_C[x] + '</b></span>'; }).join('') + '</span>' +
-      '<span class="em-eq">' + esc(c.join(', ')) + ' · ' + niv(s) + '</span></button>';
-  }
-  // la date, la durée, l'effectif et le dispositif : des cases qui se lisent, et se touchent pour changer
-  function infosEditeur(s) {
-    function cellule(q) {
-      var v = q === 'ds' ? texteDs(s) : infoEd(s, q);
-      return '<button type="button" class="info-c' + (v ? '' : ' ajout') + '" data-repere="' + q + '" aria-label="' + TITRES_R[q] + ' : ' + esc(v || 'à ajouter') + '"' + (E.couche === 'repere' && E.quoiR === q ? ' aria-expanded="true"' : '') + '><span class="lab">' + TITRES_R[q] + '</span><span class="val">' + (v ? esc(v) : 'Ajouter') + '</span></button>';
+  // la plaquette : le thème et les objectifs, le conseil sous ce qu'il concerne, puis les six repères en pied
+  function plaquette(s, mien) {
+    var pas = mien ? prochainPas(s) : null;
+    function caseR(q) {
+      var v = valeurR(s, q), aChoisir = mien && !v && (q === 'eq' || q === 'ph');
+      var picto0 = q === 'ph' && v ? picto(phs(s)[0]) : '';
+      // l'équipe et la phase disent « À choisir » ; un repère facultatif vide n'a qu'un petit « + »
+      var val = v ? picto0 + esc(v) : aChoisir ? 'À choisir' : mien ? ic('plus') : '—';
+      var cls = 'pq-rep' + (aChoisir ? ' a-choisir' : v ? '' : ' sans');
+      var corps = '<span class="lab">' + TITRES_R[q] + '</span><span class="val">' + val + '</span>';
+      if (!mien) return '<div class="' + cls + '">' + corps + '</div>';
+      return '<button type="button" class="' + cls + '" data-repere="' + q + '" aria-label="' + TITRES_R[q] + ' : ' + esc(v || (aChoisir ? 'à choisir' : 'à ajouter')) + '"' + (E.couche === 'repere' && E.quoiR === q ? ' aria-expanded="true"' : '') + '>' + corps + '</button>';
     }
-    var ouverte = !classeeEd(s) || E.classeOuverte === s.id;
-    return (ouverte ? question(s) : resumeClasse(s)) + '<div class="infos-ed"><div class="grille-i quatre" role="group" aria-label="Infos de la séance">' + cellule('d') + cellule('du') + cellule('eff') + cellule('ds') + '</div>' +
+    var obj = s.o.length ? s.o.map(function (x, i) { return '<li>' + esc(x) + (mien && i === s.o.length - 1 ? '<span class="pq-plus" aria-hidden="true">' + ic('plus') + '</span>' : '') + '</li>'; }).join('') : '<li><span class="sans">Être capable de…</span></li>';
+    return '<div class="ed-tete plaq"><article class="plaquette"><div class="pq-corps">' +
+      '<h3 class="pq-titre' + (s.t ? '' : ' sans') + '">' + esc(s.t || 'Thème de la séance…') + '</h3>' +
+      (pas === 'theme' ? conseil('Commencez par le thème : il nomme la séance dans vos listes.') : '') +
+      '<p class="pq-etiq">Objectifs de la séance</p><ul class="pq-obj">' + obj + '</ul>' +
+      (pas === 'objectif' ? conseil('Puis un objectif : ce que vos joueurs sauront faire en fin de séance.') : '') + '</div>' +
+      (pas === 'classement' ? '<div class="pq-bande">' + conseil('Choisissez l’équipe, puis la phase de jeu : c’est ce qui classe votre séance.') + '</div>' : '') +
+      '<div class="pq-reps" role="group" aria-label="Infos de la séance">' + rep(1) + CHAINE_R.map(caseR).join('') + '</div></article>' +
       '<p class="auteur-ed">par ' + esc(auteur(s)) + '</p></div>';
+  }
+  // la place de la première situation, sans conseil au-dessus : elle se suffit
+  function emplacement() {
+    return '<section class="emplacement" aria-labelledby="empl-titre"><h4 id="empl-titre">' + picto('terrain') + 'Première situation</h4><div class="empl-choix">' +
+      '<button type="button" data-premiere="modele">' + ic('modele') + '<span><b>Partir d’un modèle</b><small>La consigne en quatre rubriques à remplir, et un terrain</small></span></button>' +
+      '<button type="button" data-premiere="vide">' + ic('plus') + '<span><b>Situation vide</b><small>Un titre et une consigne libre, sans schéma</small></span></button></div></section>';
+  }
+  // l'effectif : joueurs de champ (0 à 40) et gardiens (0 à 6), écrit « 12 + 2 GB » ; 12 et 2 proposés d'emblée
+  var EFFECTIF_PROPOSE = { j: 12, g: 2 };
+  function lisEffectif(t) { var m = /^\s*(\d+)\s*(?:\+\s*(\d+)\s*GB)?\s*$/i.exec(t || ''); return m ? { j: Math.min(40, +m[1]), g: Math.min(6, +(m[2] || 0)) } : null; }
+  function effectifEcrit(c) { return c.g ? c.j + ' + ' + c.g + ' GB' : String(c.j); }
+  function curseur(k, libelle, v, max) {
+    return '<div class="curseur"><div class="c-tete"><label for="c-' + k + '">' + libelle + '</label><output data-sortie="' + k + '">' + v + '</output></div>' +
+      '<div class="c-ligne"><button type="button" data-pas="' + k + '" data-delta="-1" aria-label="' + libelle + ' : un de moins">−</button>' +
+      '<input type="range" id="c-' + k + '" min="0" max="' + max + '" step="1" value="' + v + '" data-curseur="' + k + '">' +
+      '<button type="button" data-pas="' + k + '" data-delta="1" aria-label="' + libelle + ' : un de plus">+</button></div>' +
+      '<div class="c-bornes" aria-hidden="true"><span>0</span><span>' + max + '</span></div></div>';
+  }
+  function choixEffectif(v) {
+    if (!E.effR) E.effR = lisEffectif(v.eff) || { j: EFFECTIF_PROPOSE.j, g: EFFECTIF_PROPOSE.g };
+    return curseur('j', 'Joueurs de champ', E.effR.j, 40) + curseur('g', 'Gardiens', E.effR.g, 6) +
+      '<div class="a-la-main"><label for="eff-libre">Ou à la main</label><input class="champ-r" id="eff-libre" type="text" data-champ-r="eff" maxlength="14" value="' + esc(v.eff || '') + '" placeholder="' + esc(effectifEcrit(E.effR)) + '" aria-label="Effectif"></div>';
+  }
+  // en enchaînement, l'étape et ses deux sens ; hors enchaînement, « Valider » referme la durée, l'effectif et le dispositif
+  function piedR(q) {
+    var i = CHAINE_R.indexOf(q);
+    if (E.chaineR) return '<span class="etape-r">' + (i + 1) + ' sur ' + CHAINE_R.length + '</span>' + (i > 0 ? '<button type="button" class="btn-texte" data-precedent-r>Précédent</button>' : '') +
+      '<button type="button" class="btn-orange" data-suivant-r>' + (i === CHAINE_R.length - 1 ? 'Terminer' : 'Suivant') + '</button>';
+    return ['du', 'eff', 'ds'].indexOf(q) >= 0 ? '<span class="etape-r"></span><button type="button" class="btn-orange" data-suivant-r>Valider</button>' : '';
+  }
+  // l'étape `q` est faite : en enchaînement, la case suivante s'ouvre ; sinon, tout se referme
+  function apresR(q) {
+    var i = CHAINE_R.indexOf(q);
+    E.moisCal = null; E.effR = null;
+    if (E.chaineR && i < CHAINE_R.length - 1) { E.quoiR = CHAINE_R[i + 1]; return; }
+    E.couche = null; E.chaineR = false;
   }
   // chaque info a un seul bloc de choix, partout : l'éditeur en ouvre un, « Classer mes séances » les empile
   var BLOCS = {
-    d: ['Date', ''], du: ['Durée', ''], eff: ['Effectif', 'Le nombre de joueurs, gardiens compris.'],
-    eq: ['Équipe', ''], cat: ['Catégories', ''], niv: ['Niveau', ''], ph: ['Phase de jeu', 'Une seule. La liste suit l’équipe.'], ds: ['Dispositif et système', 'Facultatif, s’il y en a un.']
+    d: ['Date', ''], du: ['Durée', ''], eff: ['Effectif', ''],
+    eq: ['Équipe', ''], cat: ['Catégories', ''], niv: ['Niveau', ''], ph: ['Phase de jeu', 'Une seule. La liste suit l’équipe.'], ds: ['Dispositif / système', 'Facultatif, s’il y en a un.']
   };
   // le titre du panneau ouvert n'est pas répété au-dessus de son premier bloc
   function blocs(s, liste, titre) {
@@ -1753,7 +1794,7 @@
     function corps(q) {
       if (q === 'd') return calendrier(v.d);
       if (q === 'du') return '<input class="champ-r" type="text" data-champ-r="du" value="' + esc(v.du || '') + '" placeholder="1h30" aria-label="Durée"><div class="options">' + ['1h', '1h15', '1h30', '1h45', '2h'].map(function (x) { return rv('du', x, x, v.du === x); }).join('') + '</div>';
-      if (q === 'eff') return '<input class="champ-r" type="text" data-champ-r="eff" value="' + esc(v.eff || '') + '" placeholder="14, ou 12+2GB" aria-label="Effectif">';
+      if (q === 'eff') return choixEffectif(v);
       if (q === 'eq') return choixEquipe(s, rv, function (t, c) { return '<div class="p-sec sous-b"><small>' + t + '</small>' + c + '</div>'; });
       if (q === 'cat') return '<div class="grille-cat">' + CATS.map(function (x) { return rv('cat', x[0], esc(x[1]), v.cats.indexOf(x[0]) >= 0); }).join('') + '</div>';
       if (q === 'niv') return '<div class="options">' + NIV.map(function (x) { return rv('niv', x, x, v.niv === x); }).join('') + '</div>';
@@ -1810,11 +1851,11 @@
 
   /* ---------- couches ---------- */
   function feuille(titre, sous, corps, pied, cls) {
-    return '<div class="voile' + (cls ? ' ' + cls : '') + '" data-fermer><div class="feuille" role="dialog" aria-modal="true" aria-label="' + esc(titre) + '"><span class="poignee"></span><div class="p-tete"><h4>' + titre + (sous ? '<small>' + sous + '</small>' : '') + '</h4><button type="button" data-fermer aria-label="Fermer">' + ic('croix') + '</button></div><div class="p-corps">' + corps + '</div>' + (pied ? '<div class="p-pied">' + pied + '</div>' : '') + '</div></div>';
+    return '<div class="voile' + (cls ? ' ' + cls : '') + '" data-fermer><div class="feuille" role="dialog" aria-modal="true" aria-label="' + esc(titre) + '"><span class="poignee"></span><div class="p-tete"><h4>' + titre + (sous ? '<small>' + sous + '</small>' : '') + '</h4><button type="button" data-fermer aria-label="Fermer">' + ic('croix') + '</button></div><div class="p-corps">' + corps + '</div>' + (pied ? '<div class="p-pied' + (/etape-r/.test(pied) ? ' chaine' : '') + '">' + pied + '</div>' : '') + '</div></div>';
   }
   // sur tablette et ordinateur, une liste qui s'ouvre sous ce qu'on a touché (placée par placePop)
   function pop(titre, corps, pied, cls, action) {
-    return '<div class="voile pop" data-fermer><div class="feuille' + (cls ? ' ' + cls : '') + '" role="dialog" aria-label="' + esc(titre) + '"><div class="p-tete"><h4>' + titre + '</h4>' + (action || '<button type="button" data-fermer aria-label="Fermer">' + ic('croix') + '</button>') + '</div><div class="p-corps">' + corps + '</div>' + (pied ? '<div class="p-pied">' + pied + '</div>' : '') + '</div></div>';
+    return '<div class="voile pop" data-fermer><div class="feuille' + (cls ? ' ' + cls : '') + '" role="dialog" aria-label="' + esc(titre) + '"><div class="p-tete"><h4>' + titre + '</h4>' + (action || '<button type="button" data-fermer aria-label="Fermer">' + ic('croix') + '</button>') + '</div><div class="p-corps">' + corps + '</div>' + (pied ? '<div class="p-pied' + (/etape-r/.test(pied) ? ' chaine' : '') + '">' + pied + '</div>' : '') + '</div></div>';
   }
   // les équipes se cochent comme des filtres ; « Une autre » déplie la catégorie et le niveau
   function equipesF() {
@@ -1893,9 +1934,9 @@
     }
     if (c === 'repere') {
       var sr = seanceOuverte(), qr = E.quoiR;
-      var corpsR = blocs(sr, { d: ['d'], du: ['du'], eff: ['eff'], ds: ['ds'], cl: ['eq', 'ph'] }[qr], TITRES_R[qr]);
-      if (large()) return pop(TITRES_R[qr], corpsR, '');
-      return feuille(TITRES_R[qr], '', corpsR, qr === 'd' ? '' : '<button type="button" class="btn-orange" data-fermer>Valider</button>');
+      var corpsR = blocs(sr, [qr], TITRES_R[qr]), piedR0 = piedR(qr);
+      if (large()) return pop(TITRES_R[qr], corpsR, piedR0);
+      return feuille(TITRES_R[qr], '', corpsR, piedR0);
     }
     if (c === 'partager') {
       return feuille('Partager avec un groupe', '', '<ul class="groupes-l" style="margin:-18px -20px">' + GROUPES.map(function (g, i) {
@@ -1963,10 +2004,10 @@
     if (e === 'editeur') {
       titre = 'Une séance ouverte';
       if (t >= 2) {
-        var sx = seanceOuverte(), cx = classeeEd(sx);
-        if (!cx || E.classeOuverte === E.seance) it(1, 'La question est posée dans la page', 'Tant que l’équipe ou la phase manque, la question remplace la fiche sous les objectifs : <b>un toucher sur une phase, un sur le niveau</b>, sans rien ouvrir. <b>Vos équipes sont proposées</b> : un toucher règle la catégorie et le niveau, et les phases suivent. Pour une séance neuve, la dernière équipe utilisée est déjà choisie ; « Une autre » pour une séance hors de vos équipes.');
-        else it('', 'Une fois classée, la question se replie sur place', '« Valider » la range sous les objectifs : <b>la phase dessinée et l’équipe</b>, mises en avant. Un toucher la rouvre, au même endroit.');
-        it('', 'Date, durée, effectif, dispositif', 'Quatre cases qui se lisent, sous les objectifs. Un toucher ouvre le calendrier du mois pour la date (un jour touché suffit), une case à remplir pour la durée et l’effectif, la liste des dispositifs : « 0-6 de zone », « 3-3 homme à homme »… Le dispositif est facultatif.');
+        it('', 'Une plaquette', 'Le thème, les objectifs et les repères de la séance dans une seule fiche. <b>L’ampoule</b> dit le prochain pas, sous ce qu’il concerne : le thème, puis un objectif, puis l’équipe et la phase, sur une bande qui pointe vers les repères. Un objectif s’ajoute par le petit « + » au bout de la dernière ligne.');
+        it(1, 'Six repères qui s’enchaînent', 'Équipe, phase de jeu, date, durée, effectif, dispositif / système. Tant qu’elles manquent, <b>l’équipe et la phase sont « À choisir »</b>, en orange ; un repère facultatif vide n’a qu’un petit « + ». <b>Toucher l’équipe ouvre les six à la suite</b> : chaque choix ouvre le suivant, « Suivant » avance en gardant la valeur, « Précédent » revient. Hors enchaînement, la durée, l’effectif et le dispositif se ferment par « Valider ».');
+        it('', 'L’effectif aux curseurs', 'Joueurs de champ de 0 à 40, gardiens de 0 à 6, 12 et 2 proposés d’emblée : écrit « 12 + 2 GB ». Un effectif hors de ce moule s’écrit à la main.');
+        it('', 'La première situation, à sa place', 'Une séance sans situation montre où elle arrivera : un modèle, la consigne en quatre rubriques et un terrain, ou une situation vide, sans schéma.');
       }
       if (t === 3 && E.seance === 'CREE') it('', 'Chaque reprise cite son auteur', 'Les situations reprises affichent « d’après » leur auteur, et la reprise lui est comptée.');
       if (t < 2) it('', 'Inchangé', 'Les mots-clés se posent situation par situation, comme aujourd’hui.');
@@ -2119,7 +2160,7 @@
       // de même, un autre repère touché à travers le voile ouvre son choix
       if (b === t && E.couche === 'repere' && b.classList.contains('pop')) {
         var sous = document.elementsFromPoint(ev.clientX, ev.clientY).filter(function (el) { return ecran.contains(el); })[0], pr = sous && sous.closest('[data-repere]');
-        if (pr && pr.dataset.repere !== E.quoiR) { E.quoiR = pr.dataset.repere; rend(); return; }
+        if (pr && pr.dataset.repere !== E.quoiR) { E.quoiR = pr.dataset.repere; E.chaineR = E.quoiR === 'eq'; E.moisCal = null; E.effR = null; rend(); return; }
       }
       ferme(); rend(); return;
     }
@@ -2176,16 +2217,25 @@
     }
     if ((b = t.closest('[data-cal-jour]'))) {
       var jd = b.dataset.calJour; reperesDe(seanceOuverte()).d = jd ? dateCourte(jd) : '';
-      E.moisCal = null; E.couche = null; dit(jd ? 'Séance du ' + dateCourte(jd) : 'Date retirée'); rend(); return;
+      if (E.couche === 'repere') apresR('d'); else { E.moisCal = null; E.couche = null; }
+      dit(jd ? 'Séance du ' + dateCourte(jd) : 'Date retirée'); rend(); return;
     }
-    if ((b = t.closest('[data-classe-ouvrir]'))) { E.classeOuverte = E.seance; rend(); return; }
-    if ((b = t.closest('[data-classe-fin]'))) { E.classeOuverte = null; rend(); return; }
-    if (t.closest('.question-ed') && t.closest('[data-equipe], [data-rq]')) E.classeOuverte = E.seance;
+    if ((b = t.closest('[data-premiere]'))) { dit(b.dataset.premiere === 'modele' ? 'Les modèles d’aujourd’hui, chacun sa consigne et son terrain' : 'Situation vide ajoutée'); rend(); return; }
+    if ((b = t.closest('[data-pas]'))) { changeEffectif(b.dataset.pas, E.effR[b.dataset.pas] + +b.dataset.delta); return; }
+    if ((b = t.closest('[data-precedent-r]'))) { E.quoiR = CHAINE_R[CHAINE_R.indexOf(E.quoiR) - 1]; E.moisCal = null; E.effR = null; rend(); return; }
+    if ((b = t.closest('[data-suivant-r]'))) {
+      // l'effectif proposé s'écrit si l'entraîneur le garde tel quel
+      var vs = reperesDe(seanceOuverte());
+      if (E.quoiR === 'eff' && !vs.eff && E.effR) vs.eff = effectifEcrit(E.effR);
+      apresR(E.quoiR); rend(); return;
+    }
     if ((b = t.closest('[data-equipe]'))) {
       var se = E.couche === 'classer' ? SEANCE[E.seance] : seanceOuverte(), ve = reperesDe(se), ie = b.dataset.equipe;
       if (ie === 'autre') { E.autreEq = E.autreEq === se.id ? null : se.id; rend(); return; }
       var qq = E.equipes[+ie]; ve.cats = [qq.cat]; ve.niv = qq.niv; E.derniereEquipe = cleEquipe(qq); E.autreEq = null;
       var okp = phasesPour(ve.cats); ve.ph = ve.ph.filter(function (x) { return okp.indexOf(x) >= 0; });
+      // en enchaînement, la suite ; sinon, sans phase, le choix de l'équipe mène quand même à celui de la phase
+      if (E.couche === 'repere') { if (E.chaineR) apresR('eq'); else if (!ve.ph.length) E.quoiR = 'ph'; else E.couche = null; }
       rend(); return;
     }
     if ((b = t.closest('[data-eq-suppr]'))) { E.equipes.splice(+b.dataset.eqSuppr, 1); delete E.sel.communaute; rend(); return; }
@@ -2201,7 +2251,12 @@
       }
       rend(); return;
     }
-    if ((b = t.closest('[data-repere]'))) { E.moisCal = null; var qr0 = b.dataset.repere; if (E.couche === 'repere' && E.quoiR === qr0) E.couche = null; else { E.couche = 'repere'; E.quoiR = qr0; } rend(); return; }
+    if ((b = t.closest('[data-repere]'))) {
+      E.moisCal = null; E.effR = null; var qr0 = b.dataset.repere;
+      // toucher l'équipe ouvre l'enchaînement des six repères
+      if (E.couche === 'repere' && E.quoiR === qr0) { E.couche = null; E.chaineR = false; } else { E.couche = 'repere'; E.quoiR = qr0; E.chaineR = qr0 === 'eq'; }
+      rend(); return;
+    }
     if ((b = t.closest('[data-rv]'))) {
       var vr0 = reperesDe(E.couche === 'classer' ? SEANCE[E.seance] : seanceOuverte()), x0 = b.dataset.rv, q0 = b.dataset.rq;
       if (q0 === 'cat') {
@@ -2214,6 +2269,8 @@
       else if (q0 === 'ph') vr0.ph = vr0.ph[0] === x0 && vr0.ph.length === 1 ? [] : [x0];
       else bascule(vr0.fo, x0);
       if (E.couche !== 'classer' && vr0.cats.length && vr0.niv && vr0.ph.length && (q0 === 'ph' || q0 === 'niv' || q0 === 'cat') && E.dejaDit !== E.seance) { E.dejaDit = E.seance; dit('Séance classée : la Communauté la retrouve'); }
+      // une phase, une durée courante : le choix fait, la case suivante s'ouvre en enchaînement
+      if (E.couche === 'repere' && (q0 === 'ph' && vr0.ph.length || q0 === 'du' && vr0.du)) apresR(q0);
       rend(); return;
     }
     if ((b = t.closest('[data-classer-suite]'))) { E.suite = seancesDe('mes').filter(function (x) { return !classee(x); }).map(function (x) { return x.id; }); E.suiteI = 0; ouvreClasser(E.suite[0]); rend(); return; }
@@ -2303,8 +2360,36 @@
   cadre.addEventListener('input', function (ev) {
     var k = ev.target.dataset && ev.target.dataset.champR; if (!k) return;
     var vr = reperesDe(E.couche === 'classer' ? SEANCE[E.seance] : seanceOuverte()); vr[k] = k === 'd' ? dateCourte(ev.target.value) : ev.target.value.trim();
+    // un effectif écrit que les curseurs savent lire les remet à sa valeur
+    var lu = k === 'eff' && lisEffectif(ev.target.value);
+    if (lu) { E.effR = lu; majCurseurs(); }
+    if (k === 'eff' || k === 'du') majCase(k);
   });
-  cadre.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.champR) { ev.preventDefault(); ferme(); rend(); } });
+  // les curseurs écrivent l'effectif aussitôt, sans refaire le panneau sous le doigt
+  cadre.addEventListener('input', function (ev) { var k = ev.target.dataset && ev.target.dataset.curseur; if (k) changeEffectif(k, +ev.target.value); });
+  function changeEffectif(k, v) {
+    E.effR[k] = Math.max(0, Math.min(k === 'j' ? 40 : 6, v));
+    reperesDe(seanceOuverte()).eff = effectifEcrit(E.effR);
+    majCurseurs(); majCase('eff');
+    var libre = calque.querySelector('#eff-libre'); if (libre) libre.value = reperesDe(seanceOuverte()).eff;
+  }
+  function majCurseurs() {
+    ['j', 'g'].forEach(function (k) {
+      var c = calque.querySelector('[data-curseur="' + k + '"]'), o = calque.querySelector('[data-sortie="' + k + '"]');
+      if (c) c.value = E.effR[k]; if (o) o.textContent = E.effR[k];
+    });
+  }
+  function majCase(q) {
+    var c = ecran.querySelector('[data-repere="' + q + '"]'), v = valeurR(seanceOuverte(), q); if (!c) return;
+    c.classList.toggle('sans', !v); c.setAttribute('aria-label', TITRES_R[q] + ' : ' + (v || 'à ajouter'));
+    c.querySelector('.val').innerHTML = v ? esc(v) : ic('plus');
+  }
+  cadre.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || !ev.target.dataset || !ev.target.dataset.champR) return;
+    ev.preventDefault();
+    if (E.couche === 'repere') { var vs = reperesDe(seanceOuverte()); if (E.quoiR === 'eff' && !vs.eff && E.effR) vs.eff = effectifEcrit(E.effR); apresR(E.quoiR); } else ferme();
+    rend();
+  });
   // Échap ferme le panneau ouvert, comme un clic à côté
   document.addEventListener('keydown', function (ev) { if (ev.key !== 'Escape' || !E.couche || (ev.target.classList && ev.target.classList.contains('q'))) return; ferme(); rend(); });
 
