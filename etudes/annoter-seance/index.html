@@ -623,6 +623,7 @@
       <div class="seg" role="group" aria-label="Format"><button type="button" data-format="tel">Téléphone</button><button type="button" data-format="tab">Tablette</button><button type="button" data-format="ord">Ordinateur</button></div>
       <div class="seg" role="group" aria-label="Vu par"><button type="button" data-qui="lea">Léa, l’autrice</button><button type="button" data-qui="nadia">Nadia, formatrice</button></div>
       <div class="seg" role="group" aria-label="Écran"><button type="button" data-rapide="liste">Liste</button><button type="button" data-rapide="seance">Séance</button><button type="button" data-rapide="pdf">PDF</button></div>
+      <div class="seg" role="group" aria-label="Feature flag"><button type="button" data-flag="on">Annoter activé</button><button type="button" data-flag="off">Annoter coupé</button></div>
     </div>
   </div>
   <div class="demarrage" role="group" aria-label="Le démarrage, pas à pas">
@@ -710,22 +711,24 @@
     <div class="d"><span class="d-num">A9</span><p class="d-q">Les membres du groupe gardent-ils le droit de modifier la séance&#8239;?<span>Aujourd’hui, tout membre du groupe peut modifier une séance partagée avec lui.</span></p><p class="d-p">Oui, rien ne change pour le 1er décembre : la bascule les sépare. En Annoter, le contenu est figé, pour qu’un toucher ne modifie rien par erreur. La question revient avec le « staff », mis de côté.</p></div>
     <div class="d"><span class="d-num">A10</span><p class="d-q">Prévenir des nouvelles annotations, par une pastille ou un e-mail&#8239;?</p><p class="d-p">Pas pour le 1er décembre : le compte sur la fiche suffit à la préparation de la PEDA. À revoir après la formation.</p></div>
     <div class="d"><span class="d-num">A11</span><p class="d-q">Masquer les annotations : retenu, ou le temps de la visite&#8239;?</p><p class="d-p">Retenu sur l’appareil, comme le sommaire masqué. À la place du compte, « Afficher les annotations » rappelle combien restent à reprendre.</p></div>
+    <div class="d"><span class="d-num">A12</span><p class="d-q">Ouvrir Annoter d’abord au groupe de formation, par un interrupteur&#8239;?<span>Un feature flag ouvre ou coupe la fonctionnalité sans nouvelle version de l’application. Ouvert à un groupe, il vaut pour ses membres sur toutes leurs séances partagées : un stagiaire verrait aussi la bascule sur une séance de son club, où ses collègues ne verraient pas ses annotations.</span></p><p class="d-p">Oui. Coupé pour tous au départ, ouvert au groupe de formation la semaine du 23 novembre, à tous le 1er décembre. L’effet de bord dure une semaine et touche peu de comptes : on l’accepte, sans règle de plus. En cas de problème, on coupe : tout redevient comme aujourd’hui, et les annotations reviennent à la réouverture.</p></div>
   </div>
 </section>
 
 <section class="dev" aria-labelledby="titre-dev">
   <span class="dev-marque">Réservé au développeur</span>
   <h2 id="titre-dev">Livraison</h2>
-  <p>On peut s’arrêter ici. Un seul change, effort M quelle que soit la piste, pour une bêta au groupe de formation la semaine du 23 novembre et l’ouverture à tous le 1er décembre.</p>
+  <p>On peut s’arrêter ici. Un seul change, effort M quelle que soit la piste, derrière un feature flag : une bêta au groupe de formation la semaine du 23 novembre, puis l’ouverture à tous le 1er décembre.</p>
   <ul>
-    <li><b>Données</b> : une table <code>annotations</code> à côté de la séance, jamais dans son contenu : séance, situation (vide pour la séance entière), auteur, texte, <code>reprise_le</code>, <code>cree_le</code>, et une <code>ancre</code> facultative : la phrase visée (son texte et sa carte) ou un point du schéma (x, y en proportion de l’image). Supprimer une situation ou une séance emporte ses annotations. Les droits suivent le tableau « Qui peut faire quoi » et se décident dans le dépôt de code.</li>
-    <li><b>Éditeur</b> : les annotations se chargent à part du store de la séance. Elles ne passent ni par l’enregistrement automatique ni par <code>useGestionConflitEntrainement</code>, et n’entrent jamais dans <code>PdfEntrainement</code> ni dans <code>OverlayPresentation</code>. Publier, supprimer et « C’est repris » écrivent tout de suite.</li>
+    <li><b>Données</b> : une table <code>annotations</code> à côté de la séance, jamais dans son contenu : séance, situation (vide pour la séance entière), auteur, texte, <code>reprise_le</code>, <code>cree_le</code>, et une <code>ancre</code> facultative : la phrase visée (son texte et sa carte) ou un point du schéma (x, y en proportion de la scène). Supprimer une situation ou une séance emporte ses annotations. Les droits suivent le tableau « Qui peut faire quoi » et se décident dans le dépôt de code.</li>
+    <li><b>Éditeur</b> : les annotations se chargent et s’écrivent à part du store de la séance, par des routes d’API. Elles ne passent ni par l’enregistrement automatique ni par <code>useGestionConflitEntrainement</code>, et n’entrent jamais dans <code>PdfEntrainement</code> ni dans <code>OverlayPresentation</code>. Publier, supprimer et « C’est repris » écrivent tout de suite.</li>
     <li><b>La bascule</b> : un état de l’éditeur, pas une page à part. À partir de <code>md</code>, elle se place dans <code>barreOutils</code>, entre <code>LienRetourEntrainements</code> et les commandes, déjà réduites à l’icône sous <code>lg</code> ; pour l’autrice, la même place porte le compte. En dessous de <code>md</code>, une barre à part sous l’en-tête, qui s’efface avec <code>useScrollDirection</code>, comme l’en-tête de la liste. En Annoter, <code>MinimalTiptap</code> et le schéma passent en lecture seule et les outils d’édition s’éteignent ; le dernier mode choisi est une préférence par appareil, en cookie. L’astuce de la première ouverture passe par les astuces de l’écran existantes.</li>
-    <li><b>Le stylo</b> : une phrase se retrouve par son texte à l’affichage (décoration Tiptap, sans toucher au document) ; introuvable, l’annotation remonte à sa situation avec sa citation. Une pastille se pose sur le schéma statique, en proportion.</li>
+    <li><b>Le stylo</b> : une phrase se retrouve par son texte à l’affichage (décoration Tiptap, sans toucher au document) ; introuvable, l’annotation remonte à sa situation avec sa citation. Une pastille se pose en proportion de la scène, sur l’image comme dans l’éditeur.</li>
     <li><b>La conversation</b> : un panneau à droite à partir de <code>lg</code>, une feuille qui monte en dessous ; la même table, triée par date. La réponse de l’autrice est une annotation de plus, sans « C’est repris ».</li>
     <li><b>La marge</b> : elle n’apparaît qu’à partir de <code>xl</code>, sommaire ouvert ; en dessous, les annotations se placent sous le titre, comme sur téléphone.</li>
-    <li><b>Fiche</b> : le compte « à reprendre » vient avec la liste, dans la même requête. Le toucher ouvre la séance sur la première annotation à reprendre (une ancre dans l’adresse).</li>
+    <li><b>Fiche</b> : le compte « à reprendre » des fiches affichées vient d’une route d’API, en un seul appel. Le toucher ouvre la séance sur la première annotation à reprendre (une ancre dans l’adresse).</li>
     <li><b>Police</b> : Shantell Sans par <code>next/font/google</code>, sous-ensemble latin, chargée par la page de la séance seulement. <b>Masquage</b> : une préférence par appareil, en cookie, comme <code>entrainement_sommaire_masque</code>.</li>
+    <li><b>Feature flag</b> : <code>annoter-seance</code>, créé à la main dans l’administration (ADR-0004) ; absent, il vaut coupé. Côté client, <code>useFlag</code> une seule fois à la racine de l’éditeur (bascule, barre du téléphone, astuce, chargement des annotations) et sur la liste (compte). Côté serveur, <code>resoudFlagsPourUtilisateur</code> dans chaque route d’annotation, qui répond 404 si le flag est coupé. Un changement s’applique en deux minutes au plus (cache de 120 s). Le PDF, Présenter et la migration n’ont rien à vérifier. Le change prévoit l’annotation PostHog le jour de l’activation et la relecture de l’impact quatre semaines plus tard. Après l’ouverture à tous, on retire le code du flag, puis sa ligne à la main.</li>
     <li><b>Mesure</b> (ADR-0024) : <code>annotation_publiee</code> (cible : séance, situation, phrase ou schéma), <code>annotation_reprise</code>, <code>annotations_masquees</code>, et l’ouverture d’une séance depuis le compte de la fiche.</li>
   </ul>
 </section>
@@ -840,6 +843,7 @@
   }
   var E = etatDepart('nadia', 'neuve');
   var format = 'tel', piste = 'stylo';
+  var flag = true;  // le feature flag : coupé, la fonctionnalité disparaît et les annotations attendent
   var TEXTE_EXEMPLE = 'Tes deux objectifs se recoupent. Pour la PEDA, garde le premier et fais-en le fil des quatre situations.';
   var zone = document.getElementById('zone'), cadre = document.getElementById('cadre'), ecran = document.getElementById('ecran'), calque = document.getElementById('calque'), pourquoi = document.getElementById('pourquoi');
   var minuteur, suivant = 5;
@@ -905,7 +909,7 @@
     if (s.id === 'peda') {
       var t = duGroupe(E.notes).length, r = aReprendre(E.notes);
       if (t) compte = '<button type="button" class="compte-notes' + (r ? '' : ' toutes') + '" data-compte>' + ic(r ? 'stylo' : 'coche') + compteTexte(r, t) + '</button>';
-    } else if (s.compte) compte = '<button type="button" class="compte-notes" data-autre="exemple">' + ic('stylo') + compteTexte(s.compte[0], s.compte[1]) + '</button>';
+    } else if (s.compte && flag) compte = '<button type="button" class="compte-notes" data-autre="exemple">' + ic('stylo') + compteTexte(s.compte[0], s.compte[1]) + '</button>';
     function m(l, v) { return '<span><small>' + l + '</small><b' + (v ? '' : ' class="nul"') + '>' + (v || '—') + '</b></span>'; }
     var ouvrir = s.id === 'peda' ? 'data-ouvrir' : 'data-autre="exemple"';
     return '<article class="carte0 ' + s.st + '"><div class="c0-in"><div class="c0-corps">' +
@@ -944,6 +948,7 @@
   };
   // le milieu de la barre : la bascule d'un membre du groupe, ou le compte de l'autrice
   function milieu() {
+    if (!flag) return '';
     var t = duGroupe(E.notes).length, r = aReprendre(E.notes), h;
     function rond(attr, i, l) { return '<button type="button" class="m-rond" ' + attr + ' aria-label="' + l + '" title="' + l + '">' + ic(i) + '</button>'; }
     if (autrice()) {
@@ -1170,7 +1175,7 @@
   function itemsMenu(cle) {
     var p = cle.split(':');
     function it(attr, i, l, cls) { return '<button type="button" role="menuitem" ' + attr + (cls ? ' class="' + cls + '"' : '') + '>' + ic(i) + l + '</button>'; }
-    if (p[0] === 'sit') return it('data-autre', 'copier', 'Copier la situation') + (autrice() && piste !== 'fil' ? '' : it('data-annoter-sit="' + p[1] + '"', 'stylo', autrice() ? 'Répondre sur la situation' : 'Annoter la situation', 'm-fb')) + it('data-autre', 'corbeille', 'Supprimer la situation', 'm-rouge');
+    if (p[0] === 'sit') return it('data-autre', 'copier', 'Copier la situation') + (!flag || (autrice() && piste !== 'fil') ? '' : it('data-annoter-sit="' + p[1] + '"', 'stylo', autrice() ? 'Répondre sur la situation' : 'Annoter la situation', 'm-fb')) + it('data-autre', 'corbeille', 'Supprimer la situation', 'm-rouge');
     var mien = p[1] !== 'hugo' && autrice();
     return it('data-autre', 'presenter', 'Présenter') + it(p[1] === 'peda' ? 'data-ouvrir' : 'data-autre="exemple"', 'crayon', 'Ouvrir') + it('data-autre', 'copier', 'Dupliquer') + it('data-autre', 'pdf', 'Télécharger le PDF') +
       (mien ? it('data-autre', 'partager', 'Partager avec un groupe') + it('data-autre', 'corbeille', 'Supprimer', 'm-rouge') : '');
@@ -1179,7 +1184,12 @@
   /* ---------- explications ---------- */
   function explications() {
     var e = E.ecran, lea = autrice(), t = duGroupe(E.notes).length, r = aReprendre(E.notes), h, pts, essai;
-    if (e === 'liste' && lea && !t) {
+    if (!flag) {
+      h = 'Annoter coupé : l’application d’aujourd’hui'; essai = 'Essayez : « Annoter activé » : les annotations reviennent, intactes.';
+      pts = [['Rien ne se voit', 'Ni bascule, ni compte sur la fiche, ni surlignage, ni astuce. La séance s’ouvre en Modifier, comme aujourd’hui.', 1],
+        ['Rien ne se perd', 'Couper le flag cache les annotations sans les effacer. Elles reviennent quand on le rouvre.', 1],
+        ['Un interrupteur, sans nouvelle version', 'Il s’ouvre pour tous, pour un groupe de travail ou pour un compte. Un changement s’applique en deux minutes au plus.']];
+    } else if (e === 'liste' && lea && !t) {
       h = 'Personne n’a encore annoté'; essai = 'Essayez : l’étape 1, « Nadia ouvre la séance ».';
       pts = [['La fiche d’aujourd’hui', 'Tant qu’aucun membre du groupe n’a annoté, rien ne change pour Léa.', 1]];
     } else if (e === 'liste' && lea) {
@@ -1264,6 +1274,7 @@
     document.querySelectorAll('[data-qui]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.qui === E.qui)); });
     document.querySelectorAll('[data-piste]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.piste === piste)); });
     document.querySelectorAll('[data-rapide]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rapide === E.ecran)); });
+    document.querySelectorAll('[data-flag]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.flag === 'on') === flag)); });
     var et = String(etapeActuelle());
     document.querySelectorAll('[data-etape]').forEach(function (b) { if (b.dataset.etape === et) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     // la flèche des bulles pointe sur « Annoter »
@@ -1286,6 +1297,7 @@
   }, { passive: true });
   // le démarrage, pas à pas
   function etapeActuelle() {
+    if (!flag) return null;
     if (E.depart === 'tard') return 'tard';
     var t = duGroupe(E.notes).length;
     if (E.qui === 'nadia' && E.ecran === 'seance') {
@@ -1454,7 +1466,14 @@
   document.querySelectorAll('[data-qui]').forEach(function (b) { b.addEventListener('click', function () { E.qui = b.dataset.qui; transitoires(); rend(); }); });
   document.querySelectorAll('[data-piste]').forEach(function (b) { b.addEventListener('click', function () { piste = b.dataset.piste; transitoires(); E.masque = false; rend(); }); });
   document.querySelectorAll('[data-rapide]').forEach(function (b) { b.addEventListener('click', function () { E.ecran = b.dataset.rapide; transitoires(); rend(); }); });
-  document.querySelectorAll('[data-etape]').forEach(function (b) { b.addEventListener('click', function () { etape(b.dataset.etape); }); });
+  document.querySelectorAll('[data-etape]').forEach(function (b) { b.addEventListener('click', function () { changeFlag(true); etape(b.dataset.etape); }); });
+  // couper le flag cache les annotations sans les effacer
+  function changeFlag(on) {
+    if (on === flag) return;
+    flag = on;
+    if (on) E.notes = E.gardees; else { E.gardees = E.notes; E.notes = []; transitoires(); }
+  }
+  document.querySelectorAll('[data-flag]').forEach(function (b) { b.addEventListener('click', function () { changeFlag(b.dataset.flag === 'on'); rend(); }); });
   rend();
 })();
 </script>
