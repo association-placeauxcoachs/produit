@@ -2816,6 +2816,9 @@ function taille() {
   camera.aspect = l / h;
   camera.updateProjectionMatrix();
   besoin = true;
+  // Redimensionner efface l'image : pendant la bascule, le cadre change de hauteur à chaque image, et le
+  // navigateur montrerait tour à tour une image effacée et une image étirée. On la redessine aussitôt.
+  if (etatCam) { appliqueCamera(0); renderer.render(scene, camera); }
 }
 new ResizeObserver(taille).observe(conteneur);
 new IntersectionObserver((entrees) => { visible = entrees.some((e) => e.isIntersecting); besoin = true; }).observe(conteneur);
