@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chercher une situation seule : les affichages comparés (archive)</title>
+<style>
+  /* La maquette à essayer : les vrais écrans de l'application, figés, où l'étude greffe la recherche d'une situation seule.
+     Cette page n'est que le cadre : elle choisit l'écran et la taille de l'appareil. */
+  :root{--ink:#1C1726;--paper:#FAF4EC;--attenue:#6E6678;--orange:#EB5D21;--filet:rgba(28,23,38,.28)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E9E1D5;color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif;overflow-x:hidden}
+  button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+  :is(a,button):focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .bande{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--ink);color:var(--paper)}
+  .bande b{font-weight:600}
+  .seg{display:inline-flex;border:1px solid rgba(250,244,236,.4);border-radius:999px;overflow:hidden}
+  .seg button{padding:.45em 1em;font-weight:600;color:rgba(250,244,236,.7);white-space:nowrap}
+  .seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .lien{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(250,244,236,.3);color:inherit;text-decoration:none;white-space:nowrap}
+  .esp{flex:1}
+  .choix{display:inline-flex;align-items:center;gap:8px;color:rgba(250,244,236,.8)}
+  .seg .court{display:none}
+  /* Sur un écran étroit, les six affichages tiennent sur une ligne, sous un nom plus court. */
+  @media(max-width:640px){.bande b,.choix .mot{display:none}.seg button{padding:.45em .7em}.seg .long{display:none}.seg .court{display:inline}}
+  .vitrine{display:flex;flex-direction:column;align-items:center;padding:18px 8px 32px}
+  .chassis{position:relative;overflow:hidden;background:var(--paper);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+  .chassis.ordi{border:1px solid var(--filet);border-radius:10px}
+  .chassis.tablette{border:10px solid #0D0B12;border-radius:26px}
+  .chassis.tel{border:10px solid #0D0B12;border-radius:42px}
+  iframe{display:block;border:0;transform-origin:0 0;background:var(--paper)}
+  .note{margin-top:10px;font-size:12px;color:var(--attenue);text-align:center;max-width:70ch}
+</style>
+</head>
+<body>
+<div class="bande">
+  <b>Archive</b>
+  <div class="seg" role="group" aria-label="Taille de l'écran">
+    <button type="button" data-taille="ordi">Ordinateur</button>
+    <button type="button" data-taille="tablette">Tablette</button>
+    <button type="button" data-taille="tel">Téléphone</button>
+  </div>
+  <span class="choix"><span class="mot">Affichage</span>
+    <span class="seg" role="group" aria-label="Affichage des situations">
+      <button type="button" data-affichage="pile">Proposée</button>
+      <button type="button" data-affichage="fiches">Fiches</button>
+      <button type="button" data-affichage="liste">Liste</button>
+      <button type="button" data-affichage="mur" aria-label="Mur de schémas"><span class="long">Mur de schémas</span><span class="court">Mur</span></button>
+      <button type="button" data-affichage="cartes" aria-label="Thème et schéma"><span class="long">Thème et schéma</span><span class="court">Thème</span></button>
+      <button type="button" data-affichage="complete" aria-label="Fiche complète"><span class="long">Fiche complète</span><span class="court">Complète</span></button>
+    </span>
+  </span>
+  <span class="esp"></span>
+  <button type="button" class="lien" data-premiere>Première visite</button>
+  <button type="button" class="lien" data-zero>Recommencer</button>
+</div>
+<div class="vitrine">
+  <div class="chassis"><iframe title="La maquette, à la taille choisie"></iframe></div>
+  <p class="note"></p>
+</div>
+<script>
+  const TAILLES = { ordi: { l: 1440, h: 900, nom: 'Ordinateur, 1440 × 900' }, tablette: { l: 820, h: 1180, nom: 'Tablette, 820 × 1180' }, tel: { l: 390, h: 844, nom: 'Téléphone, 390 × 844' } };
+  const cadre = document.querySelector('iframe'), chassis = document.querySelector('.chassis');
+  const ici = { taille: innerWidth >= 1100 ? 'ordi' : innerWidth >= 700 ? 'tablette' : 'tel', affichage: 'pile', etat: null };
+
+  /* Le cadre retient où en est la maquette et le redit à chaque écran chargé : l'affichage choisi
+     ici, et ce que la page lui a confié (type, phase, filtres, page, situation lue ou copiée). */
+  const redis = () => {
+    cadre.contentWindow?.postMessage({ mq: 'reprends', etat: ici.etat, affichage: ici.affichage }, '*');
+    document.querySelectorAll('[data-affichage]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.affichage === ici.affichage)));
+  };
+  cadre.addEventListener('load', redis);
+  addEventListener('message', (e) => { if (e.source === cadre.contentWindow && e.data?.mq === 'etat') ici.etat = e.data.etat; });
+
+  function ajuste() {
+    const t = TAILLES[ici.taille], bord = ici.taille === 'ordi' ? 2 : 20;
+    const echelle = Math.min(1, (innerWidth - 16 - bord) / t.l);
+    cadre.style.width = `${t.l}px`; cadre.style.height = `${t.h}px`; cadre.style.transform = `scale(${echelle})`;
+    chassis.className = `chassis ${ici.taille}`;
+    chassis.style.width = `${t.l * echelle + bord}px`; chassis.style.height = `${t.h * echelle + bord}px`;
+    document.querySelector('.note').textContent = `${t.nom}${echelle < 1 ? `, réduit à ${Math.round(echelle * 100)} %` : ''}. Les écrans sont ceux de l'application, figés : seuls la recherche, la barre des choix, le rayon du Comité, les cartes et Présenter y répondent (« En préparation » ne répond pas). « Proposée » est la version proposée : la page s'ouvre déjà réglée sur les équipes du coach. Sous le titre, une seule barre porte les choix, dans l'ordre où ils se font : ce qu'on cherche, « Séances complètes » ou « Situations », pour quelles équipes, puis quelle phase de jeu, sur les tuiles de l'application et leurs pictogrammes : celles des catégories cherchées, à la suite des équipes ou sur leur rangée. L'entrée dans les situations pose d'abord la question « Quelle phase travaillez-vous ? », sur ces tuiles en très grand ; la phase choisie, elles reprennent leur place dans la barre. Au téléphone, la phase y est une étape, qui rouvre la question. Le type de situation, ou le dispositif, se choisit ensuite, au bout du titre de ce qu'on trouve, et le niveau des équipes classe la liste sans rien en retirer. Le Comité a son rayon, en grand, juste dessous : un toucher ne montre que lui, un autre rend la main à tout le monde. « Première visite » montre la question posée, une fois, au coach qui n'a pas encore d'équipe, et ses deux réponses : ajouter cette équipe aux siennes, ou juste rechercher pour cette fois ; « Recommencer » revient au coach qui en a trois. En mode Situations, ce qu'on trouve se montre en grille. Une situation touchée s'ouvre à côté, en entier ; les flèches passent à la suivante. Au téléphone, elle s'ouvre sur tout l'écran, et l'on passe de l'une à l'autre d'un glissement du doigt. Le cœur d'une situation la range dans les favoris, qui se retrouvent d'un bouton. Un toucher de plus l'ouvre dans Présenter, d'où on la copie. Les cinq autres affichages restent là pour comparer. Les titres, les textes et les schémas viennent de seize séances réelles de l'application, relevées avec l'accord de leur auteur et sans aucun prénom ; les autres séances sont composées à partir d'elles, pour que la Communauté ait sa taille réelle : environ deux cent trente séances, un peu plus de neuf cents situations.`;
+  }
+  function montre() {
+    cadre.src = `communaute-${ici.taille}.html`;
+    document.querySelectorAll('[data-taille]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.taille === ici.taille)));
+    ajuste();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.taille) { ici.taille = b.dataset.taille; montre(); }
+    if (b.dataset.affichage) { ici.affichage = b.dataset.affichage; redis(); }
+    if ('premiere' in b.dataset) { ici.affichage = 'pile'; redis(); cadre.contentWindow.postMessage('mq-premiere', '*'); }
+    if ('zero' in b.dataset) { ici.etat = null; cadre.contentWindow.postMessage('mq-recommence', '*'); }
+  });
+  addEventListener('resize', ajuste);
+  montre();
+  redis();
+</script>
+</body>
+</html>

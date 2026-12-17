@@ -1,0 +1,651 @@
+/* Ce que la maquette ajoute aux feuilles de l'application : la Communauté qui s'ouvre déjà réglée
+   (ses deux modes, « Séances complètes » et « Situations », les équipes du coach, les phases de
+   leurs catégories, le groupe mis en avant, les filtres de chaque mode), la grille des situations,
+   la situation ouverte à côté d'elle ou sur tout l'écran, et les favoris ; ce qui s'ajoute à
+   Présenter pour lire les situations l'une après l'autre et les copier ; et le message de copie.
+   Les couleurs et les polices sont celles de l'application. */
+
+/* Rien ne s'anime à l'ouverture d'une page figée. */
+[style*="opacity: 0"], [style*="opacity:0"] { opacity: 1 !important; }
+
+/* ---------- la case d'une situation trouvée */
+[data-testid="resultats-entrainements"] { scroll-margin-top: 150px; }
+.mq-muette { font-size: 14px; font-style: italic; line-height: 1.45; }
+/* La carte : le thème de la séance en grand, ses catégories, puis le schéma, sur le fond que lui
+   donne Présenter. Rien ne bouge au survol : seul le bord fonce. */
+.mq-situation { width: 100%; text-align: left; cursor: pointer; transition: border-color .15s; }
+.mq-situation:hover { border-color: var(--filet-fort); }
+.mq-situation:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-situation-tete { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 16px 18px 14px; }
+.mq-situation-theme { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 20px; line-height: 1.22; text-wrap: pretty; }
+.mq-situation-ages { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Au téléphone, le schéma garde ses proportions : un terrain entier prend moins de hauteur qu'un demi-terrain. */
+.mq-situation-schema { position: relative; display: block; flex: none; border-top: 1px solid var(--color-filet); }
+.mq-situation-schema img { display: block; width: 100%; height: auto; }
+/* En rangées, tous les schémas ont le même cadre, pour que les cartes s'alignent : un demi-terrain et un terrain entier y tiennent tous deux. */
+@media (min-width: 640px) {
+  .mq-situation-tete { padding: 20px 22px 16px; }
+  .mq-situation-theme { font-size: 22px; }
+  .mq-situation-schema { aspect-ratio: 3 / 2; }
+  .mq-situation-schema img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+}
+/* Celle qu'on a copiée le dit, pour s'y retrouver en revenant en chercher une autre. */
+/* La situation qu'on vient de lire en grand : on retrouve la liste là où on l'a laissée. */
+.mq-ici { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+
+/* ---------- la fiche d'une situation : la séance en tête, puis le schéma et son texte */
+/* L'en-tête prend la hauteur qui reste : dans une rangée, les schémas sont à la même hauteur. */
+.mq-fc-tete { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 16px 18px 14px; }
+.mq-fc-theme { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 19px; line-height: 1.22; text-wrap: pretty; }
+/* L'objectif, entre les guillemets que lui donne la carte d'une séance. */
+.mq-fc-objectif { position: relative; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-left: 18px; font-size: 14px; line-height: 1.35; }
+.mq-fc-objectif > span { position: absolute; left: 0; top: -1px; font-size: 26px; font-style: normal; line-height: 1; color: var(--color-orange); }
+.mq-fc-reperes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 2px; }
+.mq-fc-texte { position: relative; overflow: hidden; max-height: 8.4rem; padding: 12px 18px 14px; font-size: 14px; line-height: 1.45; }
+.mq-fc-titre { margin-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+/* Une rubrique : son icône, à sa couleur, puis ses phrases. */
+.mq-fc-rubrique { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; }
+.mq-fc-rubrique + .mq-fc-rubrique { margin-top: 8px; }
+.mq-fc-rubrique .carte-icone { grid-column: 1; margin-top: 2px; }
+.mq-fc-rubrique .carte-icone svg { width: 16px; height: 16px; }
+.mq-fc-rubrique ul { grid-column: 2; display: grid; gap: 5px; }
+.mq-fc-rubrique strong { font-weight: 600; }
+/* Un intertitre de l'entraîneur, et les phrases d'une liste dans une liste. */
+.mq-fc-rubrique li.mq-fc-sous { font-weight: 600; }
+.mq-fc-rubrique li.mq-fc-fils { position: relative; padding-left: 14px; }
+.mq-fc-rubrique li.mq-fc-fils::before { content: ''; position: absolute; left: 2px; top: .68em; width: 6px; height: 1.5px; background: currentColor; opacity: .4; }
+
+/* ---------- la page s'ouvre déjà réglée. L'en-tête reste celui de
+   l'application ; les filtres de sa rangée laissent la place à la barre des choix, décrite plus
+   bas, où se rangent aussi ses tuiles de phases. Ce qu'on regarde, des séances ou des situations, se choisit sur un
+   curseur, une piste où une pastille blanche se pose sur le côté retenu : il ne ressemble pas aux
+   étapes de la barre. */
+.mq-marque { display: none; }
+.mq-cache { display: none !important; }
+.mq-bandeau, .mq-puce-categories, .mq-rangee-puces > div:first-child { display: none; }
+.mq-contenu { padding-top: 4px; }
+.mq-modes { flex: none; display: flex; height: var(--h); padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+.mq-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 100%; padding: 0 16px 0 13px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; cursor: pointer; transition: color .15s, background-color .15s, box-shadow .15s; }
+.mq-modes svg { flex: none; width: 18px; height: 18px; }
+.mq-modes .mq-terrain { width: 21px; stroke-width: 3.4; }
+.mq-modes button:hover { color: var(--foreground); }
+.mq-modes button[aria-pressed="true"] { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 3px rgba(28, 23, 38, .18), 0 0 0 1px rgba(28, 23, 38, .05); }
+.mq-modes button[aria-pressed="true"] svg { color: var(--color-orange); }
+.mq-modes button:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+/* Au téléphone, le curseur prend toute la largeur, sous des noms courts. */
+.mq-tel .mq-modes { flex: 1 0 auto; }
+.mq-tel .mq-modes button { flex: 1 1 auto; gap: 5px; padding: 0 8px 0 6px; font-size: 14px; }
+.mq-tel .mq-modes svg { width: 16px; height: 16px; }
+.mq-tel .mq-modes .mq-terrain { width: 19px; }
+.mq-tel .mq-long { display: none; }
+
+[data-testid="resultats-entrainements"] { margin-top: 22px; }
+.mq-tel [data-testid="resultats-entrainements"] { margin-top: 8px; }
+/* « Comment s'en servir » : un lien, sur le bandeau du groupe mis en avant, puis le texte de
+   l'application, dans sa fenêtre. */
+.mq-comite-aide:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-comite-aide { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--color-orange); }
+.mq-comite-aide { min-height: 32px; border-radius: 8px; cursor: pointer; }
+.mq-comite-aide:hover { text-decoration: underline; text-underline-offset: 4px; }
+.mq-comite-aide svg { width: 15px; height: 15px; }
+.mq-aide { display: grid; gap: 10px; padding: 2px 8px 10px; font-size: 14.5px; line-height: 1.45; }
+.mq-aide ul { display: grid; gap: 6px; padding-left: 20px; list-style: disc; color: var(--muted-foreground); }
+.mq-aide strong { font-weight: 600; color: var(--foreground); }
+
+/* La liste : le niveau des équipes d'abord, les autres ensuite ; une séance d'un groupe mis en
+   avant porte son logo. */
+.mq-note-tri { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13.5px; }
+.mq-note-tri[hidden] { display: none; }
+.mq-note-tri svg { width: 15px; height: 15px; }
+.mq-suite { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 0 0 -8px; font-size: 13.5px; }
+.mq-suite::after { content: ''; flex: 1; height: 1px; background: var(--color-filet); }
+html:not(.mq-source) .mq-marque { display: inline-flex; align-items: center; margin-left: auto; }
+.mq-marque img { width: 44px; height: 26px; object-fit: contain; padding: 2px 4px; border-radius: 7px; background: #fff; border: 1px solid var(--color-filet); }
+
+/* « Catégorie et niveau » : dans la fenêtre de l'application, une équipe à ajouter. */
+.mq-ajouter { display: inline-flex; align-items: center; gap: 4px; box-shadow: none; outline: 1px dashed var(--filet-fort); outline-offset: -1px; color: var(--muted-foreground); }
+.mq-ajouter svg { width: 15px; height: 15px; }
+.mq-nouvelle-dit { font-size: 13px; line-height: 1.4; }
+.mq-nouvelle-gestes { display: flex; gap: 8px; padding-top: 4px; }
+.mq-nouvelle-gestes button { flex: 1; height: 42px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.mq-nouvelle-gestes button:disabled { opacity: .45; cursor: default; }
+/* Le menu d'une étape : ses choix, avec le nombre que chacun laisse. */
+.mq-menu { position: fixed; z-index: 60; overflow-y: auto; min-width: 16rem; max-width: calc(100vw - 16px); max-height: 70dvh; padding: 6px; border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); }
+.mq-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 9px; font-size: 15px; text-align: left; }
+.mq-menu button:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.mq-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-orange) 10%, transparent); font-weight: 600; }
+.mq-menu button > span:first-of-type { flex: 1; }
+.mq-menu button > span:last-child { font-size: 12px; font-weight: 400; }
+.mq-menu svg { flex: none; width: 18px; height: 18px; }
+.mq-menu button:disabled { opacity: .45; cursor: default; }
+
+/* Le mode Situations remplace les séances dans la page, qui défile en entier comme pour elles. */
+.mq-mode-situations :is(.mq-contenu, .mq-creer) { display: none; }
+.mq-mode-situations .mq-message { top: 76px; bottom: auto; }
+.mq-tri { display: flex; flex-direction: column; }
+.mq-tri--plein { overflow: hidden; }
+.mq-tri--plein > :last-child { flex: 1; min-height: 0; }
+/* Comme dans l'application, sous la largeur de l'ordinateur : l'en-tête s'efface quand on descend,
+   avec la barre du bas, et le bouton de création descend à sa place. */
+html:not(.mq-ordi) [data-entete-destination] { transition: transform .3s ease-out; will-change: transform; }
+.mq-tete-effacee:not(.mq-ordi) [data-entete-destination] { transform: translateY(-100%); }
+.mq-descend:not(.mq-ordi) .mq-creer { bottom: 1rem; }
+/* Le bouton des favoris compte ce qu'il garde ; le nombre tressaille quand une situation arrive. */
+:is(.mq-favoris, .mq-tri-cote) b { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--color-orange); color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1.5; text-align: center; }
+:is(.mq-favoris, .mq-tri-cote) b[hidden] { display: none; }
+:is(.mq-favoris, .mq-tri-cote) b.mq-neuve { animation: mq-compte .45s ease-out; }
+@keyframes mq-compte { 40% { transform: scale(1.4); } }
+/* La carte qu'on tire vers la droite sait où elle va. */
+.mq-depose :is(.mq-favoris, .mq-tri-cote) { border-color: var(--color-orange); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-orange) 20%, transparent); }
+/* Au téléphone, en tête d'« une par une » : la croix referme, le titre dit ce qu'on parcourt et où
+   l'on en est, le cœur mène aux favoris. */
+.mq-tri-tete { flex: none; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 4px 12px 0; }
+.mq-tri-titre { flex: 1; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.mq-tri-titre b { overflow: hidden; font-size: 19px; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; text-overflow: ellipsis; }
+.mq-tri-titre span { flex: none; font-size: 13px; white-space: nowrap; }
+.mq-tri-cote { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 13px; border-radius: 999px; transition: border-color .15s, box-shadow .15s; }
+.mq-tri-cote svg { width: 18px; height: 18px; }
+.mq-tri-compte { flex: none; font-size: 12px; white-space: nowrap; }
+.mq-tri .mq-tri-avancee { flex: 1; padding: 0; }
+.mq-tri .mq-tri-avancee > span { height: 3px; }
+/* Au téléphone, « une par une » prend tout l'écran, comme Présenter. */
+.mq-tri--plein { position: fixed; inset: 0; z-index: 45; padding-top: env(safe-area-inset-top); }
+.mq-tri--plein .mq-tri-tete { padding: 10px 12px 8px; }
+.mq-tri--plein > .mq-tri-avancee { flex: none; padding: 0 16px; }
+.mq-tri--plein .mq-tri-corps { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+.mq-tri--plein .mq-tri-scene { max-height: none; }
+.mq-tri-rond { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; transition: background-color .15s; }
+.mq-tri-rond svg { width: 18px; height: 18px; }
+.mq-tri-rond:disabled { opacity: .35; cursor: default; }
+.mq-tri-rond[aria-pressed="true"] svg { color: var(--primary); }
+.mq-tri-corps { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); padding: 10px 12px 12px; }
+.mq-tri-scene { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; width: 100%; max-width: 64rem; max-height: 52rem; margin: auto; height: 100%; }
+/* Sous la carte, le bord des suivantes dépasse : il en reste. */
+.mq-pile-scene { container: scene / size; position: relative; isolation: isolate; min-height: 0; margin-bottom: 10px; }
+.mq-pile-scene::before, .mq-pile-scene::after { content: ''; position: absolute; z-index: -1; inset: auto 12px -6px; height: 24px; border: 1px solid var(--color-filet); border-radius: 0 0 16px 16px; background: var(--color-card); }
+.mq-pile-scene::after { z-index: -2; inset: auto 26px -11px; }
+.mq-pile-scene[data-reste="0"]::before, .mq-pile-scene:not([data-reste="2"])::after { display: none; }
+.mq-pile-carte { position: relative; display: flex; flex-direction: column; overflow: hidden; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform .18s ease-out; }
+.mq-pile-carte.mq-ici { outline: none; }
+.mq-pile-carte.mq-tiree { cursor: grabbing; transition: none; }
+.mq-pile-dessous { position: absolute; inset: 0; cursor: auto; }
+.mq-pile-schema { position: relative; flex: none; height: 45%; }
+.mq-pile-schema img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
+.mq-pile-etats { position: absolute; z-index: 1; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.mq-pile-etats span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.mq-pile-etats svg { width: 14px; height: 14px; color: var(--primary); }
+.mq-pile-grand { position: absolute; z-index: 1; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; transition: background-color .15s; }
+.mq-pile-grand svg { width: 18px; height: 18px; }
+/* Ce que la carte va faire, dit pendant qu'on la tire. */
+.mq-pile-avis { position: absolute; z-index: 2; top: 12px; left: 50%; translate: -50% 0; padding: 7px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.mq-pile-avis--garde { opacity: var(--garde, 0); }
+.mq-pile-avis--passe { opacity: var(--passe, 0); background: var(--color-card); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--filet-fort); }
+/* Sous le schéma, tout défile ensemble : le type, la séance, puis tout le texte. */
+.mq-pile-fond { flex: 1; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; min-width: 0; min-height: 0; border-top: 1px solid var(--color-filet); }
+/* Le type de la situation et ses mots-clés, comme l'application les écrit. */
+.mq-pile-type { flex: none; display: flex; align-items: baseline; gap: 10px; overflow: hidden; padding: 12px 16px 0; margin-bottom: -4px; font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
+.mq-pile-type b { flex: none; font-weight: 700; }
+.mq-pile-type span { flex: none; }
+.mq-pile-fond .mq-fc-tete { flex: none; gap: 6px; padding: 12px 16px 10px; }
+.mq-pile-fond .mq-fc-theme { -webkit-line-clamp: 2; font-size: 18px; }
+.mq-pile-fond .mq-fc-objectif { -webkit-line-clamp: 1; }
+.mq-pile-fond .mq-fc-texte { flex: none; overflow: visible; max-height: none; padding: 10px 16px 14px; border-top: 1px solid var(--color-filet); }
+.mq-pile-fond .mq-fc-texte ul { max-width: 68ch; }
+/* Une situation sans schéma : son texte a toute la carte. */
+.mq-pile-sans .mq-pile-fond { border-top: 0; }
+.mq-pile-sans .mq-pile-type { margin-right: 60px; padding-right: 0; }
+.mq-pile-gestes { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.mq-pile-gestes .mq-geste { flex: 1; height: 48px; padding: 0 12px; font-size: 15px; }
+.mq-pile-gestes .mq-tri-rond { width: 48px; height: 48px; }
+.mq-pile-gestes .mq-geste { gap: 7px; }
+.mq-pile-fin { align-self: center; display: grid; justify-items: center; gap: 10px; padding: 56px 20px; border-radius: 16px; text-align: center; }
+.mq-pile-fin { grid-row: 1 / -1; }
+.mq-pile-fin-titre { font-size: 22px; }
+.mq-pile-fin .mq-pile-gestes { flex-wrap: wrap; margin-top: 8px; }
+.mq-pile-fin .mq-geste { flex: none; height: 44px; padding: 0 18px; font-size: 14px; }
+/* Toutes les situations trouvées, en grille : on en garde une d'un toucher sur son cœur, on l'ouvre d'un autre. */
+.mq-grille { position: relative; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); align-content: start; gap: 14px; padding: 10px 12px 16px; }
+.mq-grille-case { position: relative; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 330px; }
+.mq-grille-case .mq-situation { height: 100%; }
+.mq-grille-case .mq-situation.mq-ici, .mq-grille-case .mq-situation:focus-visible { outline-offset: -2px; }
+.mq-grille-case .mq-situation-theme { -webkit-line-clamp: 2; font-size: 17px; }
+.mq-grille-case .mq-situation-tete { gap: 8px; padding: 14px 16px 12px; }
+.mq-grille-type { display: flex; align-items: baseline; gap: 8px; overflow: hidden; padding-right: 2px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.mq-grille-type b { flex: none; font-weight: 700; }
+.mq-grille-type span { flex: none; }
+.mq-grille-titre { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.mq-grille-garde { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; transition: background-color .15s; }
+.mq-grille-garde svg { width: 18px; height: 18px; }
+.mq-grille-garde[aria-pressed="true"] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.mq-grille-garde[aria-pressed="true"] svg { fill: currentColor; }
+/* En face du cœur, à gauche : la copie, qui se coche une fois faite. */
+.mq-grille-copie { right: auto; left: 10px; }
+.mq-grille-copie[aria-pressed="true"] { border-color: var(--color-orange); background: color-mix(in srgb, var(--color-orange) 10%, var(--card)); color: var(--foreground); }
+.mq-grille-copie[aria-pressed="true"] svg { fill: none; color: var(--color-orange); }
+/* Sans schéma, la place du schéma montre le début du texte. */
+.mq-sans-schema { display: flex; align-items: center; min-height: 9rem; padding: 16px 18px; }
+.mq-sans-schema > svg { display: none; }
+@media (min-width: 640px) { .mq-situation-schema > .mq-sans-schema { position: absolute; inset: 0; min-height: 0; } }
+.mq-sans-schema > span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; font-size: 14px; line-height: 1.45; text-align: left; white-space: normal; }
+.mq-fc-gestes { position: relative; z-index: 1; flex: none; display: flex; gap: 10px; padding: 12px 14px; }
+.mq-fc-gestes .mq-geste { flex: 1; height: 44px; padding: 0 12px; }
+/* Une grande carte donne plus de place au schéma. */
+@container scene (min-width: 40rem) { .mq-pile-schema { height: 54%; } }
+@media (min-width: 48rem) {
+  .mq-tri-tete { padding: 8px 16px 0; }
+  .mq-tri-compte { font-size: 13px; }
+  .mq-tri-corps { padding: 14px 16px 20px; }
+  .mq-grille { gap: 20px; padding: 14px 16px 20px; }
+  .mq-pile-type { padding: 22px 26px 0; margin-bottom: -10px; font-size: 13px; }
+  .mq-pile-fond .mq-fc-tete { gap: 8px; padding: 22px 26px 16px; }
+  .mq-pile-fond .mq-fc-theme { -webkit-line-clamp: 3; font-size: 22px; }
+  .mq-pile-fond .mq-fc-objectif { -webkit-line-clamp: 2; }
+  .mq-pile-fond .mq-fc-texte { padding: 18px 26px 20px; font-size: 15px; }
+  .mq-pile-gestes .mq-geste { flex: 0 1 15rem; }
+}
+@media (min-width: 64rem) {
+  /* À côté du rail, le mode s'aligne sur l'en-tête de la page. */
+  .mq-tri-tete { padding-inline: 32px; }
+  .mq-tri-corps { padding: 16px 32px 24px; }
+  .mq-grille { gap: 24px; padding: 16px 32px 24px; }
+}
+/* Plus large que haute, la carte se lit en deux colonnes : à gauche le schéma et, sous lui, la
+   séance d'où vient la situation ; à droite le type de la situation et tout son texte, sur toute la
+   hauteur. Sans schéma, la séance prend la place du schéma. */
+@container scene (min-width: 44rem) and (min-aspect-ratio: 13/10) {
+  .mq-pile-carte { display: grid; grid-template: "schema type" auto "schema texte" minmax(0, 1fr) "seance texte" auto / 54% minmax(0, 1fr); }
+  .mq-pile-schema { grid-area: schema; height: auto; border-right: 1px solid var(--color-filet); }
+  .mq-pile-fond { display: contents; }
+  .mq-pile-type { grid-area: type; margin: 0; padding: 24px 28px 0; }
+  .mq-pile-fond .mq-fc-tete { grid-area: seance; padding: 18px 24px 20px; border-top: 1px solid var(--color-filet); border-right: 1px solid var(--color-filet); }
+  .mq-pile-fond .mq-fc-theme { -webkit-line-clamp: 2; font-size: 20px; }
+  .mq-pile-fond .mq-fc-objectif { -webkit-line-clamp: 1; }
+  .mq-pile-fond .mq-fc-texte { grid-area: texte; overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 16px 28px 24px; border-top: 0; }
+  .mq-pile-sans { grid-template: "seance type" auto "seance texte" minmax(0, 1fr) / 40% minmax(0, 1fr); }
+  .mq-pile-sans .mq-fc-tete { justify-content: center; gap: 12px; padding: 36px; border-top: 0; background: var(--secondary); }
+  .mq-pile-sans .mq-fc-theme { -webkit-line-clamp: 6; font-size: 26px; }
+  .mq-pile-sans .mq-fc-objectif { -webkit-line-clamp: 4; font-size: 16px; }
+  .mq-pile-sans .mq-pile-type { margin-right: 64px; padding-right: 0; }
+}
+@keyframes mq-arrive { from { opacity: 0; transform: scale(.3); } }
+@media (prefers-reduced-motion: reduce) { .mq-pile-carte { transition: none; } .mq-tri .mq-neuve { animation: none !important; } }
+
+.mq-vide-liste { grid-column: 1 / -1; padding: 40px 16px; text-align: center; color: var(--muted-foreground); }
+.mq-vide-liste button { margin-left: 6px; font-weight: 600; color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- dans Présenter : où l'on en est parmi les situations trouvées, la séance de celle qu'on lit, et ce qu'on en fait */
+.mq-avancee { flex: 1; min-width: 0; padding: 8px 0; }
+.mq-avancee > span { display: block; height: 8px; overflow: hidden; border-radius: 999px; }
+.mq-avancee > span > span { display: block; min-width: 8px; height: 100%; border-radius: 999px; transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .mq-avancee > span > span { transition: none; } }
+.mq-barre { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+.mq-barre-seance { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 2px 8px; min-width: 0; font-size: 15px; line-height: 1.3; }
+.mq-barre-seance svg { width: 14px; height: 14px; margin-top: 3px; }
+/* Un thème long tient sur deux lignes : le schéma garde sa place. */
+.mq-barre-theme { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.mq-barre-public { grid-column: 2; font-size: 12px; white-space: nowrap; }
+.mq-barre-gestes { display: flex; gap: 10px; }
+.mq-geste { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background-color .15s; }
+.mq-geste svg { flex: none; width: 16px; height: 16px; }
+@media (min-width: 640px) {
+  .mq-barre { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 24px; }
+  .mq-barre-seance { flex: 1; }
+  .mq-barre-gestes { flex: none; }
+  .mq-geste { flex: none; }
+}
+
+/* ---------- la situation où l'on arrive, dans sa séance */
+:is([id^="situation-"]:target, .mq-cible) [data-slot="card"] { box-shadow: 0 0 0 2px var(--color-orange), 0 14px 30px -20px rgba(0,0,0,.3); }
+
+/* ---------- le message de copie */
+.mq-message { position: fixed; z-index: 100; left: 50%; bottom: 24px; translate: -50% 0; width: min(360px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--color-filet); background: var(--color-card); color: var(--foreground); font-size: 13px; line-height: 1.4; box-shadow: 0 12px 30px -12px rgba(0,0,0,.4); }
+.mq-message b { display: block; font-weight: 600; }
+@media (max-width: 767px) { .mq-message { bottom: 96px; } }
+
+/* Une ligne de type et de mots-clés trop longue s'estompe au lieu d'être coupée net. */
+.mq-pile-type, .mq-grille-type { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+
+/* La recherche de l'en-tête : une croix la vide. Au téléphone, la loupe ouvre le champ par-dessus
+   le titre ; il y reste tant qu'un mot est cherché. */
+.mq-efface { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; cursor: pointer; }
+.mq-efface[hidden] { display: none; }
+.mq-efface svg { width: 16px; height: 16px; }
+@media (max-width: 47.99rem) {
+  .mq-cherche header > div:has(> .mq-recherche) { position: relative; }
+  .mq-cherche .mq-recherche { display: flex; align-items: center; position: absolute; inset: 8px 12px 0; z-index: 2; background: var(--background); }
+  .mq-cherche .mq-recherche > div { flex: 1; }
+}
+
+/* ---------- la première visite : une seule question, une seule fois, et rien d'autre sous le titre.
+   Deux boutons y répondent, chacun avec ce qu'il fait : ajouter l'équipe aux siennes, ou juste rechercher. */
+.mq-accueil { display: none; }
+.mq-premiere .mq-accueil { display: block; width: 100%; max-width: 580px; margin: 10px auto 0; padding: 28px 30px 20px; border-radius: 22px; }
+.mq-premiere .mq-contenu > :not(.mq-accueil), .mq-premiere .mq-barre-zone, .mq-premiere .mq-creer { display: none; }
+/* Les favoris ne se cherchent pas : la barre des choix et la recherche reviennent, intactes, quand on les quitte. */
+.mq-en-favoris :is(.mq-barre-zone, .mq-recherche, header button[aria-label="Rechercher"], .mq-entete-seances, .mq-resultats-tete) { display: none; }
+.mq-tete-favoris { display: none; }
+.mq-en-favoris .mq-tete-favoris { display: block; padding: 0 12px; border-bottom: 1px solid var(--color-filet); }
+.mq-ordi.mq-en-favoris .mq-tete-favoris { padding: 0 34.56px; }
+.mq-retour { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -4px; padding: 0 10px 0 4px; border-radius: 10px; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.mq-retour svg { width: 18px; height: 18px; }
+.mq-retour:hover { color: var(--foreground); }
+.mq-retour:focus-visible, .mq-onglets button:focus-visible { outline: 2px solid var(--color-orange); outline-offset: -2px; }
+.mq-tete-favoris-ligne { display: flex; align-items: flex-end; gap: 36px; }
+.mq-tete-favoris-ligne h2 { padding-bottom: 12px; }
+.mq-onglets { display: flex; gap: 4px; margin-bottom: -1px; }
+.mq-onglets button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; border-bottom: 2px solid transparent; color: var(--muted-foreground); font-size: 15px; font-weight: 500; cursor: pointer; }
+.mq-onglets button[aria-pressed="true"] { border-bottom-color: var(--color-orange); color: var(--foreground); font-weight: 600; }
+.mq-onglets b { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); font-size: 11.5px; font-weight: 600; line-height: 1.5; text-align: center; }
+.mq-onglets button[aria-pressed="true"] b { background: var(--color-orange); color: #fff; }
+.mq-tel .mq-tete-favoris-ligne { flex-direction: column; align-items: stretch; gap: 0; }
+.mq-tel .mq-tete-favoris-ligne h2 { padding-bottom: 6px; }
+.mq-tel .mq-onglets button { flex: 1; justify-content: center; }
+.mq-en-favoris :is(.mq-contenu, .mq-defile) { padding-top: 18px; }
+/* Le cœur d'une séance : rond, comme celui des situations. */
+.mq-seance-pied { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; }
+.mq-seance-garde { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; cursor: pointer; transition: background-color .15s; }
+.mq-seance-garde svg { width: 18px; height: 18px; }
+.mq-seance-garde[aria-pressed="true"] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.mq-seance-garde[aria-pressed="true"] svg { fill: currentColor; }
+.mq-seance-garde:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-tel .mq-seance-garde { width: 52px; height: 52px; margin-left: 8px; }
+.mq-sans-favori { grid-column: 1 / -1; }
+.mq-accueil h2 { margin: 0 0 4px; font-size: 29px; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+.mq-accueil-sous { margin: 16px 0 8px; font-size: 13px; }
+.mq-accueil-choix { display: flex; flex-wrap: wrap; gap: 7px; }
+.mq-accueil-choix button { height: 44px; min-width: 58px; padding: 0 15px; font-size: 15px; white-space: nowrap; cursor: pointer; }
+.mq-accueil-gestes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 26px; }
+.mq-accueil-gestes p { margin: 7px 6px 0; font-size: 13px; line-height: 1.4; text-align: center; }
+.mq-accueil-geste { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 52px; border-radius: 999px; font-size: 15.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.mq-accueil-geste svg { flex: none; width: 17px; height: 17px; }
+.mq-accueil-geste:disabled { opacity: .45; cursor: default; }
+.mq-accueil-tard { display: block; min-height: 44px; margin: 12px auto 0; font-size: 14.5px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.mq-accueil button:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-tel .mq-accueil { margin: 0; padding: 18px 16px 10px; border-radius: 18px; }
+.mq-tel .mq-accueil h2 { font-size: 24px; }
+.mq-tel .mq-accueil-sous { margin: 12px 0 7px; }
+.mq-tel .mq-accueil-gestes { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 20px; }
+.mq-tel .mq-accueil-tard { margin-top: 8px; }
+.mq-premiere.mq-tel .mq-contenu { padding-top: 4px; }
+.mq-premiere.mq-ordi header h1 { flex: 1; }
+
+/* ---------- une barre de choix, un rayon, une grille, une fiche à côté
+   Sous l'en-tête de l'application, une seule barre porte les choix, dans l'ordre où ils se font :
+   ce qu'on cherche, pour quelles équipes, quelle phase de jeu. Un chevron mène d'une étape à la
+   suivante ; une étape réglée s'allume. Sur cette ligne, tout a la forme d'une tuile : le curseur,
+   les équipes et les phases ont la même hauteur et les mêmes angles. */
+.mq-barre-zone { display: none; }
+/* La barre, le rayon et les grilles s'alignent sur le contenu de l'application. */
+.mq-barre-zone { display: block; padding: 2px 8.64px 14px; }
+.mq-ordi .mq-barre-zone { padding: 6px 34.56px 18px; }
+.mq-barre-choix { display: flex; align-items: stretch; min-width: 0; padding: 6px; border-radius: 22px; box-shadow: 0 1px 2px rgba(28, 23, 38, .05), 0 8px 22px -18px rgba(28, 23, 38, .35); }
+.mq-etape { position: relative; flex: 1 1 0; display: grid; grid-template: "nom chevron" auto "dit chevron" auto / minmax(0, 1fr) auto; align-items: center; gap: 1px 10px; min-width: 0; padding: 8px 14px 9px 18px; border-radius: 14px; text-align: left; transition: background-color .15s, box-shadow .15s; }
+button.mq-etape { cursor: pointer; box-shadow: inset 0 0 0 1px var(--filet-fort); }
+button.mq-etape:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+button.mq-etape:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 1px; }
+.mq-etape-nom { grid-area: nom; overflow: hidden; font-size: 12.5px; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.mq-etape-dit { grid-area: dit; overflow: hidden; min-width: 0; font-size: 15.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.mq-etape-dit svg { display: inline-block; width: 20px; height: 20px; margin-right: 7px; vertical-align: -4.5px; }
+.mq-etape > svg { grid-area: chevron; width: 16px; height: 16px; opacity: .5; }
+.mq-etape.mq-active { background: color-mix(in srgb, var(--color-orange) 10%, var(--card)); box-shadow: inset 0 0 0 1px var(--color-orange); }
+.mq-etape[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--color-orange), 0 0 0 3px color-mix(in srgb, var(--color-orange) 18%, transparent); }
+.mq-etape + .mq-etape { margin-left: 26px; }
+.mq-etape + .mq-etape::before { content: ''; position: absolute; top: 50%; left: -17px; width: 8px; height: 8px; border-top: 1.5px solid var(--filet-fort); border-right: 1.5px solid var(--filet-fort); transform: translateY(-50%) rotate(45deg); pointer-events: none; }
+/* La première étape : son nom, puis le curseur, d'une seule ligne. */
+.mq-etape--mode { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 0 0 0 18px; }
+.mq-barre-choix .mq-modes { --h: auto; align-self: stretch; min-height: 44px; padding: 4px; border-radius: 14px; }
+.mq-barre-choix .mq-modes button { border-radius: 10px; }
+.mq-tablette .mq-etape--mode .mq-etape-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mq-tablette .mq-barre-choix .mq-long { display: none; }
+.mq-tablette .mq-barre-choix .mq-modes button { padding: 0 13px 0 10px; gap: 6px; font-size: 14px; }
+.mq-tablette .mq-etape { padding: 7px 8px 8px 12px; column-gap: 4px; }
+.mq-tablette .mq-barre-choix > :is(.mq-etape--mode, .mq-etape--phases) { padding: 0; }
+.mq-tablette .mq-etape + .mq-etape { margin-left: 18px; }
+.mq-tablette .mq-etape + .mq-etape::before { left: -13px; }
+.mq-tablette .mq-etape-dit { font-size: 14.5px; }
+
+/* Le groupe mis en avant ouvre ce qu'on trouve : le bandeau de l'application, sur toute la
+   largeur. La plaque et son logo à gauche, la phrase et ses gestes, puis ses premières séances ou
+   situations en aperçus, autant qu'il en tient. Choisi, il s'allume. */
+.mq-comite { grid-column: 1 / -1; min-width: 0; }
+.mq-comite-corps { grid-template: 'accroche apercus' auto 'lien apercus' auto / minmax(0, 1fr) auto; align-content: center; column-gap: 28px; padding-right: 20px; }
+/* Avec ses aperçus, le bandeau se passe du terrain dessiné au fond, et sa phrase tient en trois lignes. */
+.mq-comite--apercus .mq-comite-bandeau > :first-child { display: none; }
+.mq-comite--apercus .mq-comite-corps { padding-block: 22px; row-gap: 16px; }
+.mq-comite--apercus .mq-comite-corps > p { font-size: 1.25rem; }
+.mq-comite-gestes { grid-area: lien; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.mq-comite-gestes .mq-geste { flex: none; height: 40px; padding: 0 16px 0 12px; }
+.mq-comite-gestes [data-source] { cursor: pointer; }
+.mq-comite-gestes [data-source]:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-comite-rien { font-size: 14px; }
+.mq-comite-apercus { grid-area: apercus; align-self: center; display: flex; gap: 12px; min-width: 0; }
+.mq-comite-apercus[hidden] { display: none; }
+.mq-apercu { display: flex; flex-direction: column; width: 176px; height: 100%; overflow: hidden; border-radius: 12px; text-align: left; cursor: pointer; transition: border-color .15s; }
+.mq-apercu:hover { border-color: var(--color-orange); }
+.mq-apercu:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-apercu-schema { position: relative; display: block; aspect-ratio: 8 / 5; overflow: hidden; }
+.mq-apercu-schema img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mq-apercu-nom { display: grid; gap: 1px; min-width: 0; padding: 7px 10px 9px; border-top: 1px solid var(--color-filet); font-size: 12.5px; line-height: 1.3; }
+.mq-apercu-nom b { font-size: 11.5px; font-weight: 700; }
+.mq-apercu-nom > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mq-apercu--seance { justify-content: space-between; gap: 10px; min-height: 148px; padding: 12px 14px; }
+.mq-apercu-theme { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 15.5px; line-height: 1.22; letter-spacing: -.01em; }
+.mq-apercu--seance .mq-situation-ages > span { font-size: 11px; }
+/* Moins large, le bandeau garde deux aperçus ; sa plaque et sa phrase se resserrent. */
+@container (min-width: 36rem) and (max-width: 68rem) {
+  .mq-comite-bandeau { grid-template-columns: 9.5rem minmax(0, 1fr); }
+  .mq-comite-plaque { padding-inline: 16px; }
+  .mq-comite-apercus > li:nth-child(n+3) { display: none; }
+  .mq-comite-corps, .mq-comite--apercus .mq-comite-corps { column-gap: 20px; row-gap: 12px; padding: 18px 16px 18px 20px; }
+  .mq-comite--apercus .mq-comite-corps > p { font-size: 1.1rem; }
+  .mq-apercu { width: 164px; }
+}
+.mq-grille > .mq-pile-fin { grid-column: 1 / -1; grid-row: auto; }
+.mq-situation-ages .mq-marque { align-self: center; }
+
+/* Le titre de ce qu'on trouve : son nom, le nombre, le niveau qui passe devant et, au bout, les
+   favoris. */
+.mq-resultats-tete, .mq-titre-seances { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.mq-resultats-tete { margin: 26px 0 16px; }
+.mq-resultats-tete > :is(h2, p) { margin: 0; }
+/* Sous sa première ligne, la barre en a deux autres, chacune nommée là où il y a la largeur : son
+   nom s'aligne sous « Je cherche », ses choix sous le curseur. Les types de situation, en mode
+   Situations. Puis le pied de la barre, le même partout : ce qui affine, d'un bord à l'autre, un
+   ton en dessous ; le groupe mis en avant s'y pose quand on ne voit que lui. */
+.mq-barre-choix { --bord: 6px; flex-wrap: wrap; row-gap: 6px; }
+.mq-types, .mq-barre-suite { flex: 0 0 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.mq-barre-suite { flex-basis: calc(100% + 2 * var(--bord)); margin: 0 calc(-1 * var(--bord)) calc(-1 * var(--bord)); padding: 8px var(--bord); border-top: 1px solid var(--color-filet); border-radius: 0 0 21px 21px; background: color-mix(in srgb, var(--background) 62%, var(--card)); }
+.mq-ligne-nom { margin-right: 6px; font-size: 12.5px; line-height: 36px; }
+.mq-types { padding-block: 2px; }
+.mq-ordi .mq-types { padding-inline: 18px 6px; }
+.mq-ordi .mq-barre-suite { padding-inline: 24px 12px; }
+.mq-ordi :is(.mq-ligne-nom, .mq-etape--mode > .mq-etape-nom) { flex: none; width: 4.1rem; }
+.mq-ordi :is(.mq-types, .mq-barre-suite) > :not(.mq-ligne-nom) { height: 36px; }
+html:not(.mq-ordi) .mq-ligne-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mq-puce-source[hidden], html:not(.mq-mode-situations) .mq-types { display: none; }
+.mq-puce-source { gap: 8px; padding-left: 5px; cursor: pointer; }
+.mq-puce-source img { width: 46px; height: 28px; object-fit: contain; padding: 2px 5px; border-radius: 999px; background: #fff; }
+.mq-puce-source svg { width: 15px; height: 15px; }
+.mq-puce-source:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-favoris { align-self: center; gap: 7px; margin-left: auto; cursor: pointer; }
+.mq-type { cursor: pointer; }
+.mq-type:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-type:disabled { opacity: .45; cursor: default; }
+.mq-type:disabled:hover { background: var(--card); }
+.mq-favoris > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.mq-favoris[aria-pressed="true"] { border-color: var(--color-orange); background: color-mix(in srgb, var(--color-orange) 10%, var(--card)); font-weight: 600; }
+.mq-favoris[aria-pressed="true"] > svg, .mq-geste-favori[aria-pressed="true"] > svg { color: var(--color-orange); fill: currentColor; }
+.mq-favoris:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+
+/* Les situations : le rayon, le titre et la grille défilent avec la page ; la fiche ouverte se tient
+   à côté, calée sous l'en-tête, sur la hauteur qui reste. */
+.mq-rayons { position: relative; flex-direction: row; align-items: flex-start; gap: 24px; padding: 0 8.64px; }
+.mq-ordi .mq-rayons { padding: 0 34.56px; }
+.mq-defile { flex: 1 1 0; min-width: 0; padding: 2px 0 28px; }
+.mq-defile:focus { outline: none; }
+.mq-defile .mq-grille { overflow: visible; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 20px; padding: 0; }
+.mq-defile .mq-pile-fin { max-width: 40rem; margin: 24px auto; }
+.mq-rayons > .mq-panneau { flex: none; position: sticky; top: calc(var(--mq-tete, 0px) + 2px); display: flex; flex-direction: column; overflow: hidden; width: 30rem; height: calc(100dvh - var(--mq-tete, 0px) - 26px); }
+.mq-panneau--neuf { animation: mq-panneau .18s ease-out; }
+@keyframes mq-panneau { from { opacity: 0; transform: translateX(18px); } }
+.mq-panneau-voile { display: none; }
+.mq-panneau-tete { flex: none; display: flex; align-items: center; gap: 2px; padding: 8px 10px; }
+.mq-panneau-rond { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; cursor: pointer; transition: background-color .15s; }
+.mq-panneau-rond svg { width: 18px; height: 18px; }
+.mq-panneau-rond:disabled { opacity: .3; cursor: default; }
+.mq-panneau-rond:focus-visible, .mq-panneau-lien:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+.mq-panneau-rang { flex: 1; padding-left: 8px; font-size: 13px; }
+.mq-panneau-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent; }
+.mq-panneau-corps:focus { outline: none; }
+.mq-panneau-schema img { display: block; width: 100%; height: auto; max-height: 44vh; object-fit: contain; }
+.mq-panneau .mq-pile-type { padding: 16px 20px 0; margin: 0; font-size: 13px; }
+.mq-panneau .mq-fc-texte { overflow: visible; max-height: none; padding: 10px 20px 20px; font-size: 15px; }
+.mq-panneau-seance { display: grid; padding: 14px 20px 18px; background: color-mix(in srgb, var(--color-ink) 3%, transparent); }
+.mq-panneau-vient { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.mq-panneau-vient svg { width: 14px; height: 14px; }
+.mq-panneau-seance .mq-fc-tete { gap: 6px; padding: 6px 0 12px; }
+.mq-panneau-seance .mq-fc-theme { font-size: 19px; }
+.mq-panneau-lien { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--color-orange); }
+.mq-panneau-lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+.mq-panneau-lien svg { width: 15px; height: 15px; }
+html.mq-mode-situations:not(.mq-tel) .mq-message { top: auto; bottom: 24px; }
+/* À la tablette, la fiche glisse par-dessus la page, qui s'assombrit ; la toucher la referme. */
+.mq-tablette .mq-rayons > .mq-panneau { position: fixed; z-index: 46; top: 0; right: 0; bottom: 0; width: min(34rem, calc(100% - 4.5rem)); height: auto; border-radius: 22px 0 0 22px; box-shadow: -24px 0 48px -24px rgba(28, 23, 38, .45); }
+.mq-tablette .mq-panneau-voile { display: block; position: fixed; z-index: 45; inset: 0; background: rgba(28, 23, 38, .3); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .mq-panneau--neuf { animation: none; } }
+
+/* Au téléphone, la barre tient en deux lignes : le curseur, puis un train d'étapes, qui dit les
+   choix du moment et ouvre la recherche sur toute la page. Ses étapes ont la forme de celles de
+   l'ordinateur : un nom, ce qu'on y a choisi, un chevron de l'une à la suivante ; réglée, une
+   étape s'allume. Ce qui affine est un bouton rond, au bout du curseur, qui s'allume de même. Le
+   groupe choisi a sa ligne dessous. Le rayon du groupe mis en avant se resserre
+   autour de son logo et de son bouton ; le titre de ce qu'on trouve garde les favoris au bout de
+   sa ligne. */
+.mq-tel .mq-barre-choix { flex-direction: column; flex-wrap: nowrap; gap: 6px; padding: 5px; border-radius: 20px; }
+.mq-tel .mq-barre-choix > .mq-etape--mode { flex: none; gap: 6px; padding: 0; }
+.mq-affiner { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--filet-fort); cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.mq-affiner svg { width: 18px; height: 18px; }
+.mq-affiner.mq-active { background: color-mix(in srgb, var(--color-orange) 10%, var(--card)); box-shadow: inset 0 0 0 1px var(--color-orange); }
+.mq-affiner.mq-active svg { color: var(--color-orange); }
+.mq-affiner:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 1px; }
+.mq-tel .mq-etape--mode .mq-etape-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mq-tel .mq-barre-choix .mq-modes { --h: 44px; flex: 1; align-self: auto; padding: 3px; border-radius: 999px; }
+.mq-tel .mq-barre-choix .mq-modes button { border-radius: 999px; }
+.mq-train { display: flex; align-items: stretch; gap: 11px; min-width: 0; }
+.mq-wagon { position: relative; flex: 1 1 auto; display: grid; align-content: center; gap: 1px; min-width: 2.75rem; min-height: 50px; padding: 5px 8px 6px 9px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--filet-fort); text-align: left; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.mq-wagon + .mq-wagon::before { content: ''; position: absolute; top: 50%; left: -9px; width: 6px; height: 6px; border-top: 1.5px solid var(--filet-fort); border-right: 1.5px solid var(--filet-fort); transform: translateY(-50%) rotate(45deg); pointer-events: none; }
+.mq-wagon-nom { font-size: 11.5px; line-height: 1.25; white-space: nowrap; }
+.mq-wagon-dit { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14px; line-height: 1.3; white-space: nowrap; color: var(--muted-foreground); }
+.mq-wagon-dit > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
+.mq-wagon-dit svg { flex: none; width: 18px; height: 18px; }
+.mq-wagon.mq-active { background: color-mix(in srgb, var(--color-orange) 10%, var(--card)); box-shadow: inset 0 0 0 1px var(--color-orange); }
+.mq-wagon.mq-active .mq-wagon-dit { color: var(--foreground); font-weight: 600; }
+.mq-wagon:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 1px; }
+html:not(.mq-mode-situations) :is(.mq-wagon[data-wagon="type"], .mq-pe[data-pe="type"]) { display: none; }
+.mq-tel .mq-barre-choix > .mq-puce-source { align-self: flex-start; }
+
+/* La page de la recherche, au téléphone : sur tout l'écran, les étapes à la suite le long d'un
+   rail, comme les arrêts d'une ligne. Une étape repliée dit son choix à droite de son nom ;
+   dépliée, elle montre ses choix. Réglée, son point est plein. Le pied garde sous le pouce de quoi
+   tout effacer et de quoi voir ce qu'on trouve. */
+.mq-page-recherche { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); animation: mq-page-monte .22s cubic-bezier(.3, .7, .2, 1); }
+.mq-page-recherche[hidden] { display: none; }
+@keyframes mq-page-monte { from { opacity: 0; transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) { .mq-page-recherche { animation: none; } }
+.mq-pr-tete { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 20px; }
+.mq-pr-tete h2 { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: -.012em; }
+.mq-pr-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 18px 28px 16px; }
+.mq-pr-etapes { margin: 0; padding: 0; list-style: none; }
+.mq-pe { position: relative; padding-left: 30px; }
+.mq-pe::before { content: ''; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px; background: var(--color-filet); }
+.mq-pe:first-child::before { top: 28px; }
+.mq-pe:last-child::before { bottom: auto; height: 28px; }
+.mq-pe::after { content: ''; position: absolute; top: 21px; left: 0; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--filet-fort); background: var(--background); transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.mq-pe.mq-reglee::after { border-color: var(--color-orange); background: var(--color-orange); }
+.mq-pe.mq-ouverte::after { border-color: var(--color-orange); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-orange) 18%, transparent); }
+.mq-pe-tete { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; text-align: left; cursor: pointer; }
+.mq-pe-tete:focus-visible { outline: 2px solid var(--color-orange); outline-offset: -2px; border-radius: 10px; }
+.mq-pe-nom { flex: none; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.mq-pe-dit { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 6px; overflow: hidden; min-width: 0; font-size: 15px; white-space: nowrap; color: var(--muted-foreground); }
+.mq-pe-dit svg { flex: none; width: 20px; height: 20px; }
+.mq-reglee > .mq-pe-tete .mq-pe-dit { color: var(--foreground); font-weight: 600; }
+.mq-ouverte > .mq-pe-tete .mq-pe-dit { visibility: hidden; }
+.mq-pe-tete > svg { flex: none; width: 18px; height: 18px; opacity: .55; transition: transform .15s; }
+.mq-ouverte > .mq-pe-tete > svg { transform: rotate(180deg); }
+.mq-pe-choix { display: none; padding: 0 0 20px; }
+.mq-ouverte > .mq-pe-choix { display: block; }
+.mq-pe--mode { padding-bottom: 14px; }
+.mq-pe--mode > .mq-pe-nom { display: flex; align-items: center; min-height: 56px; }
+.mq-pe--mode .mq-modes { --h: 48px; }
+.mq-pe--mode .mq-modes button { flex: 1 1 0; }
+.mq-pe-sous { margin: 0 0 8px; font-size: 13px; }
+.mq-pe-puces, .mq-page-recherche .mq-types { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; }
+.mq-pe-puces + .mq-pe-puces { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-filet); }
+.mq-pr-pied { flex: none; display: flex; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+.mq-pr-pied .mq-geste { height: 48px; font-size: 15px; }
+.mq-pr-pied .mq-geste:first-child { flex: none; }
+.mq-tel .mq-rayons { padding: 0 8.64px; }
+.mq-tel .mq-defile { padding-bottom: 18px; }
+.mq-tel .mq-defile .mq-grille { gap: 14px; }
+.mq-tel .mq-resultats-tete { margin: 8px 4px 10px; gap: 2px 10px; }
+.mq-tel .mq-resultats-tete .mq-note-tri { order: 1; flex-basis: 100%; }
+/* Au téléphone, le bandeau du groupe mis en avant garde sa plaque à gauche, plus étroite. */
+.mq-tel .mq-comite-bandeau { grid-template: 'plaque corps' auto / 6.75rem minmax(0, 1fr); }
+.mq-tel .mq-comite-plaque { padding: 12px 10px; border-right-width: 3px; border-bottom-width: 0; }
+.mq-tel .mq-comite-corps { grid-template: 'accroche' auto 'lien' auto / minmax(0, 1fr); gap: 10px; padding: 14px 14px 12px; }
+.mq-tel .mq-comite-corps > p { font-size: 1.02rem; line-height: 1.3; }
+
+/* Les phases : les tuiles de l'application, avec leurs pictogrammes. Celles des catégories
+   cherchées seulement ; jeunes et grands mêlés, ou sans catégorie, les six, chacune avec son âge.
+   Dans la barre, le pictogramme est à gauche, le nom et le nombre à droite ; elles suivent les
+   équipes, ou prennent leur rangée quand la place manque. */
+:is(.mq-barre-choix, .mq-demande) .mq-tuiles button[data-phase], .mq-tuiles:not(.mq-tuiles-6) button[data-phase] { grid-row: auto !important; grid-column: auto !important; }
+.mq-tuiles .mq-hors, .mq-tuiles:not(.mq-tuiles-6) button[data-phase] > span[aria-hidden] { display: none; }
+.mq-etape--phases { flex: 1 1 0; display: block; padding: 0; }
+.mq-ordi .mq-barre-choix:not(.mq-barre--deux) > [data-etape="equipes"] { flex: 0 1 auto; min-width: 9.5rem; max-width: 15rem; }
+.mq-barre--deux { flex-wrap: wrap; row-gap: 6px; }
+.mq-barre-choix.mq-barre--deux > .mq-etape--phases { flex: 1 0 100%; margin-left: 0; }
+.mq-barre-choix.mq-barre--deux > .mq-etape--phases::before { content: none; }
+.mq-barre-choix .mq-phases { display: grid; grid-template-columns: repeat(var(--tuiles), minmax(0, 1fr)); gap: 8px; height: 100%; margin: 0; padding: 0; }
+.mq-barre-choix button[data-phase] { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center; justify-items: start; gap: 0 10px; min-width: 0; min-height: 52px; padding: 5px 12px 5px 9px; border-radius: 14px; text-align: left; }
+.mq-barre-choix button[data-phase] > svg { grid-row: 1 / 3; width: 40px; height: 40px; margin: 0; }
+.mq-barre-choix button[data-phase] > span:nth-of-type(1) { grid-column: 2 / -1; align-self: end; overflow: hidden; max-width: 100%; font-size: 16px; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+.mq-barre-choix button[data-phase] > span:nth-of-type(2) { grid-column: 2; align-self: start; font-size: 11.5px; line-height: 1.35; white-space: nowrap; }
+.mq-barre-choix button[data-phase] > span:nth-of-type(3) { position: static; grid-column: 3; align-self: start; padding: 0 6px; font-size: 10.5px; line-height: 1.45; }
+/* Quatre phases à la suite des équipes : tout se resserre un peu, et l'étape des équipes compte
+   celles qu'elle ne peut pas nommer. */
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) > .mq-etape + .mq-etape { margin-left: 22px; }
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) > .mq-etape + .mq-etape::before { left: -15px; }
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) > [data-etape="equipes"] { min-width: 0; max-width: 8.25rem; padding-inline: 14px 10px; column-gap: 6px; }
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) .mq-phases { gap: 6px; }
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) button[data-phase] { gap: 0 7px; padding-inline: 6px 6px; }
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) button[data-phase] > svg { width: 32px; height: 32px; }
+.mq-ordi .mq-barre--quatre:not(.mq-barre--deux) button[data-phase] > span:nth-of-type(1) { font-size: 14.5px; }
+/* Les six, chacune avec son âge : le pictogramme cède un peu de place. */
+.mq-barre-choix .mq-tuiles-6 button[data-phase] { gap: 0 7px; padding-inline: 8px 8px; }
+.mq-barre-choix .mq-tuiles-6 button[data-phase] > svg { width: 34px; height: 34px; }
+.mq-barre-choix .mq-tuiles-6 button[data-phase] > span:nth-of-type(3) { justify-self: end; }
+.mq-tablette .mq-barre-choix .mq-tuiles-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Là où il y a la largeur, tant qu'aucune phase n'est choisie, les tuiles gardent la taille et le
+   dessin que leur donne l'application, en tête de la page ; dans la barre, l'étape dit que toutes
+   les phases sont montrées. Les six gardent aussi la disposition de l'application. */
+.mq-etape--attente { display: none; }
+.mq-phases-grand .mq-etape--phases { display: none; }
+.mq-phases-grand .mq-etape--attente { flex: 1 1 0; display: grid; }
+.mq-phases-grand .mq-tuiles { margin: 0 0 17.28px; padding: 0; }
+.mq-phases-grand .mq-tuiles:not(.mq-tuiles-6) { grid-template-columns: repeat(var(--tuiles), minmax(0, 1fr)); gap: 15.12px; }
+
+/* Au téléphone, l'étape de la phase : les tuiles, puis de quoi les garder toutes. */
+.mq-demande { display: flex; flex-direction: column; gap: 6px; }
+.mq-demande > .mq-toutes { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.mq-demande .mq-phases { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; }
+/* Au téléphone : une tuile par ligne, le pictogramme à gauche. */
+.mq-tel .mq-demande button[data-phase]:not(.mq-hors) { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 16px; text-align: left; }
+.mq-tel .mq-demande button[data-phase] > svg { flex: none; width: 42px; height: 42px; margin: 0; }
+.mq-tel .mq-demande button[data-phase] > span:nth-of-type(1) { flex: 1; width: auto; font-size: 19px; white-space: nowrap; }
+.mq-tel .mq-demande button[data-phase] > span:nth-of-type(2) { padding: 0; font-size: 13.5px; white-space: nowrap; }
+.mq-tel .mq-demande button[data-phase] > span:nth-of-type(3) { position: static; order: 1; }
+/* La phase choisie, les tuiles glissent de la page jusqu'à leur place dans la barre. */
+::view-transition-group(*) { animation-duration: .34s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }

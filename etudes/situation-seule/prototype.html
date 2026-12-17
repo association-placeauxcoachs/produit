@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chercher une situation seule : la maquette à essayer</title>
+<style>
+  /* La maquette à essayer : les vrais écrans de l'application, figés, où l'étude greffe la recherche d'une situation seule.
+     Cette page n'est que le cadre : elle choisit la taille de l'appareil et tient dans la fenêtre, sans défiler elle-même.
+     Seule la maquette défile, comme l'application ; les indications se déplient par-dessus. */
+  :root{--ink:#1C1726;--paper:#FAF4EC;--attenue:#6E6678;--orange:#EB5D21;--filet:rgba(28,23,38,.28)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#E9E1D5;color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+  :is(a,button):focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .bande{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--ink);color:var(--paper)}
+  .bande b{font-weight:600}
+  .seg{display:inline-flex;border:1px solid rgba(250,244,236,.4);border-radius:999px;overflow:hidden}
+  .seg button{padding:.45em 1em;font-weight:600;color:rgba(250,244,236,.7);white-space:nowrap}
+  .seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+  .taille{color:rgba(250,244,236,.7);white-space:nowrap}
+  .lien{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(250,244,236,.3);color:inherit;text-decoration:none;white-space:nowrap}
+  .lien[aria-expanded="true"]{background:var(--paper);color:var(--ink)}
+  .lien svg{width:12px;height:12px;transition:transform .15s}
+  .lien[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .esp{flex:1}
+  @media(max-width:760px){.bande b,.taille{display:none}.seg button{padding:.45em .7em}}
+  .vitrine{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+  .chassis{position:relative;overflow:hidden;background:var(--paper);box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+  .chassis.ordi{border:1px solid var(--filet);border-radius:10px}
+  .chassis.tablette{border:10px solid #0D0B12;border-radius:26px}
+  .chassis.tel{border:10px solid #0D0B12;border-radius:42px}
+  iframe{display:block;border:0;transform-origin:0 0;background:var(--paper)}
+  .indications{position:absolute;z-index:2;top:8px;right:8px;width:min(36rem,calc(100% - 16px));max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 20px;border-radius:12px;background:var(--paper);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);font-size:13.5px;line-height:1.5}
+  .indications[hidden]{display:none}
+  .indications h2{font-size:13.5px;font-weight:600;margin-top:14px}
+  .indications h2:first-child{margin-top:0}
+  .indications p{color:#3F384A;max-width:68ch}
+  /* L'accueil : à la première venue, il dit ce qu'est cette page, quoi y essayer et quoi en dire. */
+  .accueil{margin:auto;width:min(34rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:28px 28px 24px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);font-size:15.5px;line-height:1.5}
+  .accueil::backdrop{background:rgba(28,23,38,.55)}
+  .accueil h1{font:600 25px/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.01em}
+  .accueil h2{margin-top:20px;font-size:15.5px;font-weight:600}
+  .accueil p{margin-top:8px;color:#3F384A}
+  .accueil ol{margin:8px 0 0 1.3em;color:#3F384A}
+  .accueil li{margin-top:4px;padding-left:2px}
+  .accueil li::marker{color:var(--orange);font-weight:600}
+  .accueil .avis{margin-top:20px;padding:14px 16px;border-radius:12px;background:rgba(235,93,33,.1)}
+  .accueil .avis h2{margin-top:0}
+  .accueil a{color:#B8410E;font-weight:600}
+  @media(max-width:760px){.bande{gap:6px 8px;padding:6px 8px}.bande [data-indications]{display:none}.lien{padding:0 10px}.accueil{padding:20px 18px 18px;font-size:14.5px;line-height:1.45}.accueil h1{font-size:21px}.accueil h2,.accueil .avis{margin-top:14px}.accueil h2{font-size:14.5px}.accueil .avis{padding:12px 14px}.accueil .essayer{margin-top:16px}}
+  .accueil .essayer{display:block;width:100%;min-height:48px;margin-top:22px;border-radius:999px;background:var(--orange);color:#fff;font-size:16px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="bande">
+  <b>Maquette</b>
+  <div class="seg" role="group" aria-label="Taille de l'écran">
+    <button type="button" data-taille="ordi">Ordinateur</button>
+    <button type="button" data-taille="tablette">Tablette</button>
+    <button type="button" data-taille="tel">Téléphone</button>
+  </div>
+  <span class="taille"></span>
+  <span class="esp"></span>
+  <button type="button" class="lien" data-accueil>Mode d'emploi</button>
+  <button type="button" class="lien" data-indications aria-expanded="false" aria-controls="indications">Indications<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button type="button" class="lien" data-zero>Recommencer</button>
+</div>
+<div class="vitrine">
+  <div class="chassis"><iframe title="La maquette, à la taille choisie"></iframe></div>
+  <aside class="indications" id="indications" aria-label="Indications sur la maquette" hidden>
+    <h2>Ce qui répond</h2>
+    <p>Les écrans sont ceux de l'application, figés : seuls la recherche, la barre des choix, le bandeau du Comité, les cartes et Présenter y répondent (« En préparation » ne répond pas). La maquette s'ouvre sur un coach qui a trois équipes. « Recommencer » repart de la première visite : la question posée, une fois, au coach qui n'a pas encore d'équipe, et ses deux réponses, ajouter cette équipe aux siennes ou juste rechercher pour cette fois.</p>
+    <h2>La page</h2>
+    <p>Elle défile en entier, comme dans l'application. À l'ordinateur, l'en-tête et la barre des choix restent en haut. À la tablette et au téléphone, ils s'effacent avec la barre du bas quand on descend, et reviennent dès qu'on remonte.</p>
+    <h2>La barre des choix, à l'ordinateur et à la tablette</h2>
+    <p>La page s'ouvre déjà réglée sur les équipes du coach. Une seule barre porte les choix, dans l'ordre où ils se font : ce qu'on cherche, « Séances complètes » ou « Situations », pour quelles équipes, puis quelle phase de jeu ; le curseur, les équipes et les phases ont la même forme de tuile. Les phases sont les tuiles de l'application, celles des catégories cherchées : à l'arrivée, elles sont à leur taille, sous la barre ; une phase touchée, elles se rangent dans la barre, où elles restent le sélecteur. En mode Situations, les types de situation ont leur ligne, tous visibles. Le pied de la barre affine, par le dispositif et « En préparation ».</p>
+    <h2>Au téléphone</h2>
+    <p>La barre ne garde que le curseur et un train d'étapes, qui dit les choix du moment : pour qui, quelle phase, quel type, et ce qui affine. Une étape touchée ouvre la recherche sur toute la page, où les étapes se suivent dans le même ordre, une seule dépliée à la fois. L'entrée dans les situations l'ouvre d'elle-même sur la phase. La phase ou le type choisi, la page mène à l'étape qui attend encore une réponse, puis se referme ; les équipes et ce qui affine se règlent à plusieurs touchers, puis « Voir les situations » montre ce qu'on trouve.</p>
+    <h2>Le Comité</h2>
+    <p>Il ouvre ce qu'on trouve : le bandeau de l'application, sur toute la largeur, avec ses premières séances ou situations pour les critères du moment ; les autres cartes sont dessous. « Voir ses séances » ne montre que lui : son bandeau laisse la place, et sa puce, dans la barre, rend la main à tout le monde d'une croix. Le niveau des équipes classe la liste sans rien en retirer.</p>
+    <h2>Les situations</h2>
+    <p>Ce qu'on trouve se montre en grille. Une situation touchée s'ouvre à côté, en entier, et y reste pendant que la grille défile ; les flèches passent à la suivante. Au téléphone, elle s'ouvre sur tout l'écran, et l'on passe de l'une à l'autre d'un glissement du doigt. Le cœur d'une situation la range dans les favoris, qui se retrouvent d'un bouton. Un toucher de plus l'ouvre dans Présenter, d'où on la copie.</p>
+    <h2>Ce que l'application devra retenir</h2>
+    <p>Pour chaque séance, trois nombres : combien de fois elle a été ouverte, gardée en favori et copiée. Ils sont tenus à part de la séance, jamais dans son contenu : compter ne modifie pas la séance, et la séance se modifie sans toucher aux nombres. Ils serviront ensuite à afficher un petit compteur sur les cartes et à faire passer devant les séances les plus gardées et les plus vues. La maquette ne montre encore ni compteur ni ce classement.</p>
+    <p>Tout ce qui touche aux favoris et aux vues (garder, retirer, compter, lire les nombres) passe par des routes d'API, pas par des actions serveur.</p>
+    <h2>Les données</h2>
+    <p>Les titres, les textes et les schémas viennent de seize séances réelles de l'application, relevées avec l'accord de leur auteur et sans aucun prénom ; les autres séances sont composées à partir d'elles, pour que la Communauté ait sa taille réelle : environ deux cent trente séances, un peu plus de neuf cents situations.</p>
+  </aside>
+</div>
+<dialog class="accueil" aria-labelledby="accueil-titre">
+  <h1 id="accueil-titre">Ceci est une maquette à essayer</h1>
+  <p>PlaceAuxCoachs est une application où les entraîneurs de handball préparent et partagent leurs séances. Cette page montre une idée à l'étude pour sa Communauté : trouver une situation seule, sans ouvrir toute une séance. Ce n'est pas l'application : rien n'est enregistré, vous pouvez tout toucher.</p>
+  <h2>Ce que vous pouvez essayer</h2>
+  <ol>
+    <li>Passez de « Séances » à « Situations », puis choisissez vos équipes, une phase de jeu et un type de situation.</li>
+    <li>Ouvrez une situation, gardez-la d'un cœur ou copiez-la.</li>
+    <li>Retrouvez ce que vous avez gardé par le bouton « Favoris ».</li>
+  </ol>
+  <p>En haut de la page, vous choisissez l'écran : ordinateur, tablette ou téléphone. Seule la Communauté répond, et ses séances sont des exemples.</p>
+  <div class="avis">
+    <h2>Votre avis nous intéresse</h2>
+    <p>Coach ou simple curieux, arrivé par un lien ou par hasard : dites-nous ce qui vous a gêné, manqué ou plu. Quelques lignes suffisent.</p>
+    <p>Écrivez à <a href="mailto:support@placeauxcoachs.fr?subject=Maquette%20%C2%AB%20Chercher%20une%20situation%20seule%20%C2%BB">support@placeauxcoachs.fr</a>.</p>
+  </div>
+  <button type="button" class="essayer" data-essayer autofocus>Essayer la maquette</button>
+</dialog>
+<script>
+  /* L'ordinateur prend la largeur de 1440 et toute la hauteur de la fenêtre. La tablette et le
+     téléphone gardent leur écran, réduit pour tenir en entier ; sous le plancher de lisibilité,
+     c'est leur hauteur qui cède. */
+  const TAILLES = { ordi: { l: 1440, h: 900 }, tablette: { l: 820, h: 1180 }, tel: { l: 390, h: 844 } }, PLANCHER = 0.8;
+  const cadre = document.querySelector('iframe'), chassis = document.querySelector('.chassis'), vitrine = document.querySelector('.vitrine');
+  const indications = document.querySelector('.indications'), boutonIndications = document.querySelector('[data-indications]');
+  const ici = { taille: innerWidth >= 1100 ? 'ordi' : innerWidth >= 700 ? 'tablette' : 'tel', etat: null };
+
+  /* Le cadre retient où en est la maquette et le redit à chaque écran chargé : ce que la page lui a
+     confié (type, phase, filtres, page, situation lue ou copiée). */
+  const redis = () => cadre.contentWindow?.postMessage({ mq: 'reprends', etat: ici.etat }, '*');
+  cadre.addEventListener('load', redis);
+  addEventListener('message', (e) => { if (e.source === cadre.contentWindow && e.data?.mq === 'etat') ici.etat = e.data.etat; });
+
+  function ajuste() {
+    const t = TAILLES[ici.taille], appareil = ici.taille !== 'ordi', bord = appareil ? 20 : 2;
+    const large = vitrine.clientWidth - 16 - bord, haut = vitrine.clientHeight - 20 - bord;
+    const echelle = Math.min(1, large / t.l, appareil ? Math.max(haut / t.h, PLANCHER) : 1);
+    const h = Math.round(appareil ? Math.min(t.h, haut / echelle) : haut / echelle);
+    cadre.style.width = `${t.l}px`; cadre.style.height = `${h}px`; cadre.style.transform = `scale(${echelle})`;
+    chassis.className = `chassis ${ici.taille}`;
+    chassis.style.width = `${t.l * echelle + bord}px`; chassis.style.height = `${h * echelle + bord}px`;
+    document.querySelector('.taille').textContent = `${t.l} × ${h}${echelle < 1 ? `, réduit à ${Math.round(echelle * 100)} %` : ''}`;
+  }
+  function montre() {
+    cadre.src = `maquette/communaute-${ici.taille}.html`;
+    document.querySelectorAll('[data-taille]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.taille === ici.taille)));
+    ajuste();
+  }
+  function deplie(oui) {
+    indications.hidden = !oui;
+    boutonIndications.setAttribute('aria-expanded', String(oui));
+  }
+  /* L'accueil s'ouvre de lui-même à la première venue ; « Mode d'emploi » le rouvre. */
+  const accueil = document.querySelector('.accueil'), VU = 'pac-mq-situation-seule-accueil';
+  const dejaVenu = () => { try { return localStorage.getItem(VU) === 'vu'; } catch { return false; } };
+  accueil.addEventListener('close', () => { try { localStorage.setItem(VU, 'vu'); } catch { /* sans mémoire : il se rouvrira */ } });
+  if (!dejaVenu()) accueil.showModal();
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b && 'accueil' in b.dataset) { deplie(false); accueil.showModal(); return; }
+    if (b && 'essayer' in b.dataset) { accueil.close(); return; }
+    if (b === boutonIndications) { deplie(indications.hidden); return; }
+    if (!indications.hidden && !indications.contains(e.target)) deplie(false);
+    if (!b) return;
+    if (b.dataset.taille) { ici.taille = b.dataset.taille; montre(); }
+    if ('zero' in b.dataset) { ici.etat = null; cadre.contentWindow.postMessage('mq-recommence', '*'); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !indications.hidden) { deplie(false); boutonIndications.focus(); } });
+  addEventListener('resize', ajuste);
+  montre();
+  redis();
+</script>
+</body>
+</html>
