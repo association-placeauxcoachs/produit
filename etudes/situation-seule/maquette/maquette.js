@@ -722,7 +722,17 @@
         <div class="mq-pile-gestes"><button type="button" class="mq-geste ${CONTOUR}" data-tout-effacer>Tout effacer</button></div>
       </div>`;
   /* Un aperçu, sur le bandeau du groupe mis en avant : une de ses situations, ou une de ses séances. */
-  const apercuSituation = ({ seance, situation }) => `<li><button type="button" class="mq-apercu border border-filet bg-card" data-ouvrir="${situation.id}" aria-label="${echappe(nomEntier({ seance, situation }))}"><span class="mq-apercu-schema bg-secondary">${schema(situation, '')}</span><span class="mq-apercu-nom"><b class="text-primary">${echappe(situation.type)}</b><span>${echappe(situation.titreDuModele ? seance.theme : situation.titre)}</span></span></button></li>`;
+  const apercuSituation = ({ seance, situation }) => `<li><button type="button" class="mq-apercu border border-filet bg-card" data-ouvrir="${situation.id}" aria-label="${echappe(nomEntier({ seance, situation }))}"><span class="mq-apercu-schema bg-secondary">${schema(situation, '')}</span><span class="mq-apercu-nom"><b class="text-primary">${echappe(situation.type)}</b><span${situation.titreDuModele ? ' class="mq-apercu-seance font-serif"' : ''}>${echappe(situation.titreDuModele ? seance.theme : situation.titre)}</span></span></button></li>`;
+  /* Les aperçus du bandeau : trois situations de séances différentes, d'abord celles qui ont un titre à elles. */
+  const pourApercus = (liste) => {
+    const seances = new Set(), choisies = [];
+    for (const avecTitre of [true, false]) for (const t of liste) {
+      if (choisies.length === 3) return choisies;
+      if (Boolean(t.situation.titreDuModele) === avecTitre || seances.has(t.seance.cle)) continue;
+      seances.add(t.seance.cle); choisies.push(t);
+    }
+    return choisies;
+  };
   const apercuSeance = (seance) => `<li><a class="mq-apercu mq-apercu--seance border border-filet bg-card" href="${adresse(seance)}"><span class="mq-apercu-theme font-serif font-semibold">${echappe(seance.theme)}</span><span class="mq-situation-ages">${ages(seance)}<span class="${PASTILLE_PHASE}">${dessinDe(seance.phase)}${PHASES[seance.phase]}</span></span></a></li>`;
   /* La situation ouverte à côté de la grille : son schéma, tout son texte, la séance d'où elle vient.
      En tête, de quoi passer à la précédente ou à la suivante, la lire en grand et refermer ; au
@@ -776,7 +786,7 @@
         <button type="button" class="${PUCE} mq-favoris" data-de-cote aria-pressed="${favoris}"${nFavoris ? ` aria-label="Favoris : ${pluriel(nFavoris, 'situation')}"` : ''}>${svg(COEUR)}Favoris<b class="font-mono${vientDeGarder ? ' mq-neuve' : ''}"${nFavoris ? '' : ' hidden'}>${nFavoris}</b></button>
       </header>`;
     const cases = trouvees.slice(0, favoris ? total : montrees).map(caseGrille).join('');
-    const corps = !favoris ? `<div class="mq-grille">${bandeauComite(trouvees.some((t) => duComite(t.seance)), trouvees.filter(duComiteAvecSchema).slice(0, 3).map(apercuSituation))}${cases}${total ? '' : aucune()}</div>`
+    const corps = !favoris ? `<div class="mq-grille">${bandeauComite(trouvees.some((t) => duComite(t.seance)), pourApercus(trouvees.filter(duComiteAvecSchema)).map(apercuSituation))}${cases}${total ? '' : aucune()}</div>`
       : total ? `<div class="mq-grille">${cases}</div>` : `<div class="mq-pile-fin border border-dashed border-filet-fort">
         <p class="mq-pile-fin-titre font-serif font-semibold">Aucun favori pour l’instant.</p>
         <p class="text-muted-foreground">Touchez le cœur d’une situation : elle se retrouvera ici.</p>
